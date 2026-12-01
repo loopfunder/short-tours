@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "tours",
+  "index": "tours/index.json",
+  "checker": "tour.mjs",
+  "stage": "tour",
+  "registry": "build-tours-index.mjs",
+  "seedIds": [
+    "s001",
+    "s002",
+    "s003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "tours",
+    "LICENSE",
+    "LICENSE-TOURS",
+    "NOTICE"
+  ]
+}

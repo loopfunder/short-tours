@@ -166,7 +166,7 @@ test('desk removal branch names the same slot as the removal', () => {
     git: { existsOnBase: () => true, entryAt: () => null },
     pr: { authorId: String(project.desk_bot_id), headRepo: 'org/repo', baseRepo: 'org/repo' },
   };
-  for (const [headRef, expected] of [['desk/remove-s033', true], ['desk/remove-s033-abc', true],
+  for (const [headRef, expected] of [['desk/remove-s033-deadbeef', true], ['desk/remove-s033', false], ['desk/remove-s033-abc', false],
     ['desk/remove-s032', false], ['desk/remove-s0330', false], ['desk/remove-s033-', false]]) {
     assert.equal(evaluateGate({ ...args, pr: { ...args.pr, headRef } }).ok, expected, headRef);
   }
