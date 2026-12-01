@@ -1,0 +1,14 @@
+{
+  "item_id": "s015",
+  "title": "Silver - Fern Frond",
+  "brief": "Find a closed route through all 212 points of Fern Frond in instances/fern-silver.json. The sum of individually rounded leg lengths, including the return leg, must be at most 7769.\n\nStart with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.\n\nRead docs/FORMAT.md and save exactly one file at tours/s015.json. Run `node tools/desk-check/local.mjs tours/s015.json` and open your pull request titled s015.",
+  "acceptance": "One new UTF-8 JSON file at tours/s015.json, at most 4096 bytes, with every point visited once. The closed route is at most 7769 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s015.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "instance": "fern-silver",
+    "max_length": 7769
+  }
+}

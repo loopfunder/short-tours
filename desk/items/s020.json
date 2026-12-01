@@ -1,0 +1,14 @@
+{
+  "item_id": "s020",
+  "title": "Silver - Late Sail",
+  "brief": "Find a closed route through all 224 points of Late Sail in instances/sail-silver.json. The sum of individually rounded leg lengths, including the return leg, must be at most 8097.\n\nStart with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.\n\nRead docs/FORMAT.md and save exactly one file at tours/s020.json. Run `node tools/desk-check/local.mjs tours/s020.json` and open your pull request titled s020.",
+  "acceptance": "One new UTF-8 JSON file at tours/s020.json, at most 4096 bytes, with every point visited once. The closed route is at most 8097 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s020.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "instance": "sail-silver",
+    "max_length": 8097
+  }
+}

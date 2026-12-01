@@ -1,0 +1,14 @@
+{
+  "item_id": "s003",
+  "title": "Seed - Sixfold Bloom",
+  "brief": "Find a closed route through all 559 points of Sixfold Bloom in instances/bloom-seed.json. The sum of individually rounded leg lengths, including the return leg, must be at most 11297.\n\nThis route opens the gallery.\n\nRead docs/FORMAT.md and save exactly one file at tours/s003.json. Run `node tools/desk-check/local.mjs tours/s003.json` and open your pull request titled s003.",
+  "acceptance": "One new UTF-8 JSON file at tours/s003.json, at most 4096 bytes, with every point visited once. The closed route is at most 11297 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s003.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "instance": "bloom-seed",
+    "max_length": 11297
+  }
+}

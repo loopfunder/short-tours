@@ -1,0 +1,144 @@
+:root {
+  color-scheme: light;
+  --paper: #f8f6ef;
+  --ink: #172341;
+  --muted: #4d5869;
+  --blue: #153d91;
+  --edge: #cbcbd0;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: var(--blue); }
+a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #123eab; outline-offset: 4px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+.wrap { width: min(100% - 72px, 1200px); margin-inline: auto; }
+.skip { position: absolute; top: .5rem; left: .5rem; transform: translateY(-200%); background: white; padding: .6rem; z-index: 1; }
+.skip:focus { transform: translateY(0); }
+
+.masthead {
+  min-height: 72px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.brand img { display: block; }
+.contribute {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .55rem;
+  font-size: .85rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.contribute:hover, .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.introduction {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 36px;
+  padding-block: 42px 35px;
+}
+.introduction h1 { font: 400 clamp(4rem, 8vw, 7.4rem)/.94 var(--serif); letter-spacing: -.072em; }
+.introduction p { font-size: 1.02rem; max-width: 31ch; margin-block-end: 5px; color: var(--muted); }
+#status { padding-block: 2rem; }
+
+.featured {
+  display: grid;
+  grid-template-columns: minmax(275px, .78fr) minmax(0, 1.62fr);
+  border: 1px solid var(--edge);
+  min-height: 400px;
+  scroll-margin-top: 16px;
+}
+.tour-info { padding: clamp(22px, 3vw, 38px); display: flex; flex-direction: column; gap: 21px; min-width: 0; }
+.tour-id, .card-id { font: .75rem/1.4 var(--mono); letter-spacing: .05em; color: var(--blue); }
+.tour-copy { flex: 1; overflow-wrap: anywhere; }
+.tour-copy h2 { font: 400 clamp(2.2rem, 4vw, 3.75rem)/.99 var(--serif); letter-spacing: -.052em; }
+.byline { margin-top: .62rem; font-size: .875rem; font-weight: 650; }
+.description { margin-top: .85rem; color: var(--muted); font-size: .9rem; max-width: 32ch; }
+.tour-stats { border-top: 1px solid var(--edge); padding-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tour-stats dt { font-size: .72rem; color: var(--muted); }
+.tour-stats dd { font: 600 clamp(.78rem, 1.5vw, 1rem)/1.5 var(--mono); margin-top: 3px; }
+.tour-nav { display: flex; align-items: center; justify-content: space-between; font: .8rem var(--mono); }
+.arrows { display: flex; gap: 7px; }
+.arrows a { text-decoration: none; border: 1px solid var(--edge); width: 44px; height: 44px; display: grid; place-items: center; font: 1.2rem system-ui, sans-serif; }
+.arrows a:hover { color: white; background: var(--blue); border-color: var(--blue); }
+
+.feature-art {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #ffffff29 .65px, transparent 1px) 0 0 / 15px 15px, var(--blue);
+  color: #fcf9e9;
+  overflow: hidden;
+}
+.feature-art svg { display: block; width: 100%; height: clamp(328px, 38vw, 452px); }
+.feature-art path, .card-art path { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.feature-art path { stroke-width: 1.1; }
+
+.collection-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-block: 40px 14px; }
+.collection-heading h2 { font: 400 clamp(2rem, 4vw, 3.2rem)/1 var(--serif); letter-spacing: -.05em; }
+#gallery-count { color: var(--muted); font-size: .85rem; }
+.tour-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.tour-card { display: block; height: 100%; color: var(--ink); text-decoration: none; border: 1px solid var(--edge); }
+.tour-card:hover, .tour-card[aria-current] { border-color: var(--blue); }
+.tour-card:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.card-art { background: #e7ecfb; color: #193a83; }
+.ink-1 { background: #e9e5f2; color: #494070; }
+.ink-2 { background: #e3ebe1; color: #335f4b; }
+.card-art svg { display: block; width: 100%; height: auto; aspect-ratio: 1.7; }
+.card-art path { stroke-width: .8; }
+.card-caption { padding: 13px 16px 15px; overflow-wrap: anywhere; }
+.card-heading, .card-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.card-title { font: 400 1.52rem/1.05 var(--serif); letter-spacing: -.035em; }
+.card-id { flex: none; }
+.card-meta { font-size: .76rem; color: var(--muted); margin-top: 9px; }
+.card-meta span:last-child { font-family: var(--mono); flex-shrink: 0; }
+.scoring { font-size: .8rem; color: var(--muted); margin-block: 17px 0; }
+.footer { margin-block: 34px 0; border-top: 1px solid var(--edge); display: flex; justify-content: space-between; gap: 1em; align-items: center; min-height: 65px; font-size: .8rem; color: var(--muted); }
+.footer a { padding-block: 12px; }
+
+@media (max-width: 700px) {
+  .wrap { width: calc(100% - 32px); }
+  .masthead { min-height: 60px; }
+  .brand { gap: 7px; font-size: .88rem; }
+  .brand img { width: 24px; height: 24px; }
+  .contribute { font-size: .73rem; text-align: end; line-height: 1.25; }
+  .introduction { display: block; padding-block: 30px 24px; }
+  .introduction h1 { font-size: clamp(3.3rem, 13vw, 5rem); }
+  .introduction p { margin-top: 14px; font-size: .9rem; }
+  .featured { grid-template-columns: minmax(0, 1fr); }
+  .feature-art { grid-row: 1; }
+  .feature-art svg { height: clamp(240px, 67vw, 390px); }
+  .tour-info { padding: 18px; gap: 14px; }
+  .tour-stats { padding-top: 11px; }
+  .collection-heading { margin-top: 29px; }
+  .tour-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .card-caption { padding: 10px; }
+  .card-heading { align-items: start; }
+  .card-title { font-size: 1.125rem; }
+  .card-id { font-size: .62rem; }
+  .card-meta { display: block; font-size: .72rem; }
+  .card-meta span { display: block; }
+}

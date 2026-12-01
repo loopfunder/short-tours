@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Short Tours phone navigation test</title>
+<p id="result" role="status">Running…</p>
+<iframe width="375" height="667" title="Gallery under test"></iframe>
+<script type="module">
+  // Serve the project with its generated index, then open this page.
+  const frame = document.querySelector('iframe');
+  const check = (condition, message) => { if (!condition) throw Error(message); };
+  try {
+    const { tours } = await (await fetch('../tours/index.json')).json();
+    check(tours.length >= 2, 'The navigation fixture needs two published drawings');
+    const route = '#' + tours[1].id;
+    const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
+    frame.src = '../index.html' + route;
+    await loaded;
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    const featured = doc.querySelector('#featured');
+    if (featured.hidden) await new Promise((resolve, reject) => {
+      const observer = new MutationObserver(() => {
+        if (featured.hidden) return;
+        clearTimeout(timer);
+        observer.disconnect();
+        resolve();
+      });
+      const timer = setTimeout(() => { observer.disconnect(); reject(Error('Gallery did not load')); }, 5000);
+      observer.observe(featured, { attributes: true, attributeFilter: ['hidden'] });
+    });
+    check(doc.querySelector('#tour-title').textContent === tours[1].title, 'Deep link did not render');
+    doc.querySelector('.skip').click();
+    await new Promise(resolve => win.requestAnimationFrame(resolve));
+    check(win.location.hash === route && doc.activeElement.id === 'main', 'Skip lost the route or focus');
+    doc.querySelector('#next').scrollIntoView({ block: 'end' });
+    doc.querySelector('#next').click();
+    await new Promise(resolve => win.requestAnimationFrame(resolve));
+    const art = doc.querySelector('#feature-art').getBoundingClientRect();
+    check(doc.querySelector('#tour-title').textContent === tours[2 % tours.length].title, 'Next selected the wrong tour');
+    check(art.top >= 0 && art.bottom <= win.innerHeight, 'Next left the drawing outside the phone viewport');
+    check(doc.documentElement.scrollWidth <= win.innerWidth, 'Horizontal overflow at phone width');
+    document.querySelector('#result').textContent = 'PASS';
+  } catch (error) {
+    document.querySelector('#result').textContent = 'FAIL — ' + error.message;
+  }
+</script>
+</html>

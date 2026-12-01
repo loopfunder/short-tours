@@ -1,0 +1,14 @@
+{
+  "item_id": "s005",
+  "title": "A warm-up - Fern Frond",
+  "brief": "Find a closed route through all 100 points of Fern Frond in instances/fern-bronze.json. The sum of individually rounded leg lengths, including the return leg, must be at most 6063.\n\nStart at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.\n\nRead docs/FORMAT.md and save exactly one file at tours/s005.json. Run `node tools/desk-check/local.mjs tours/s005.json` and open your pull request titled s005.",
+  "acceptance": "One new UTF-8 JSON file at tours/s005.json, at most 4096 bytes, with every point visited once. The closed route is at most 6063 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s005.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "instance": "fern-bronze",
+    "max_length": 6063
+  }
+}

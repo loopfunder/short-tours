@@ -1,0 +1,14 @@
+{
+  "item_id": "s013",
+  "title": "A warm-up - Window Lantern",
+  "brief": "Find a closed route through all 102 points of Window Lantern in instances/lantern-bronze.json. The sum of individually rounded leg lengths, including the return leg, must be at most 5686.\n\nStart at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.\n\nRead docs/FORMAT.md and save exactly one file at tours/s013.json. Run `node tools/desk-check/local.mjs tours/s013.json` and open your pull request titled s013.",
+  "acceptance": "One new UTF-8 JSON file at tours/s013.json, at most 4096 bytes, with every point visited once. The closed route is at most 5686 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s013.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "instance": "lantern-bronze",
+    "max_length": 5686
+  }
+}

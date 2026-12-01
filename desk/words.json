@@ -1,0 +1,11 @@
+{
+  "slug": "short-tours",
+  "title": "Short Tours",
+  "summary": "Each tour draws a picture with one closed line through a fixed set of points. Find a short route and add it to the gallery.",
+  "item_one": "route slot",
+  "item_many": "route slots",
+  "built_one": "tour",
+  "built_many": "tours",
+  "whole_name": "gallery",
+  "site_label": "See the tours"
+}

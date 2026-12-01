@@ -1,0 +1,14 @@
+{
+  "item_id": "s022",
+  "title": "Silver - Breaking Wave",
+  "brief": "Find a closed route through all 227 points of Breaking Wave in instances/wave-silver.json. The sum of individually rounded leg lengths, including the return leg, must be at most 6354.\n\nStart with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.\n\nRead docs/FORMAT.md and save exactly one file at tours/s022.json. Run `node tools/desk-check/local.mjs tours/s022.json` and open your pull request titled s022.",
+  "acceptance": "One new UTF-8 JSON file at tours/s022.json, at most 4096 bytes, with every point visited once. The closed route is at most 6354 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s022.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "instance": "wave-silver",
+    "max_length": 6354
+  }
+}

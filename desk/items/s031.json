@@ -1,0 +1,14 @@
+{
+  "item_id": "s031",
+  "title": "Gold - North Star",
+  "brief": "Find a closed route through all 520 points of North Star in instances/crown-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 8644.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s031.json. Run `node tools/desk-check/local.mjs tours/s031.json` and open your pull request titled s031.",
+  "acceptance": "One new UTF-8 JSON file at tours/s031.json, at most 4096 bytes, with every point visited once. The closed route is at most 8644 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s031.json",
+  "check_kind": "auto",
+  "points": 30,
+  "depends_on": [],
+  "spec": {
+    "instance": "crown-gold",
+    "max_length": 8644
+  }
+}

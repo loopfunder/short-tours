@@ -1,0 +1,14 @@
+{
+  "item_id": "s001",
+  "title": "Seed - Orrery",
+  "brief": "Find a closed route through all 522 points of Orrery in instances/orrery-seed.json. The sum of individually rounded leg lengths, including the return leg, must be at most 7791.\n\nThis route opens the gallery.\n\nRead docs/FORMAT.md and save exactly one file at tours/s001.json. Run `node tools/desk-check/local.mjs tours/s001.json` and open your pull request titled s001.",
+  "acceptance": "One new UTF-8 JSON file at tours/s001.json, at most 4096 bytes, with every point visited once. The closed route is at most 7791 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s001.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "instance": "orrery-seed",
+    "max_length": 7791
+  }
+}

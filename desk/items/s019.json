@@ -1,0 +1,14 @@
+{
+  "item_id": "s019",
+  "title": "Silver - Night Cup",
+  "brief": "Find a closed route through all 228 points of Night Cup in instances/cup-silver.json. The sum of individually rounded leg lengths, including the return leg, must be at most 8005.\n\nStart with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.\n\nRead docs/FORMAT.md and save exactly one file at tours/s019.json. Run `node tools/desk-check/local.mjs tours/s019.json` and open your pull request titled s019.",
+  "acceptance": "One new UTF-8 JSON file at tours/s019.json, at most 4096 bytes, with every point visited once. The closed route is at most 8005 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s019.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "instance": "cup-silver",
+    "max_length": 8005
+  }
+}

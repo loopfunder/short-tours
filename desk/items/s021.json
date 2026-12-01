@@ -1,0 +1,14 @@
+{
+  "item_id": "s021",
+  "title": "Silver - North Star",
+  "brief": "Find a closed route through all 210 points of North Star in instances/crown-silver.json. The sum of individually rounded leg lengths, including the return leg, must be at most 6007.\n\nStart with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.\n\nRead docs/FORMAT.md and save exactly one file at tours/s021.json. Run `node tools/desk-check/local.mjs tours/s021.json` and open your pull request titled s021.",
+  "acceptance": "One new UTF-8 JSON file at tours/s021.json, at most 4096 bytes, with every point visited once. The closed route is at most 6007 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s021.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "instance": "crown-silver",
+    "max_length": 6007
+  }
+}

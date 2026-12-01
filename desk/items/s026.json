@@ -1,0 +1,14 @@
+{
+  "item_id": "s026",
+  "title": "Gold - Chambered Shell",
+  "brief": "Find a closed route through all 514 points of Chambered Shell in instances/shell-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 9410.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s026.json. Run `node tools/desk-check/local.mjs tours/s026.json` and open your pull request titled s026.",
+  "acceptance": "One new UTF-8 JSON file at tours/s026.json, at most 4096 bytes, with every point visited once. The closed route is at most 9410 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s026.json",
+  "check_kind": "auto",
+  "points": 30,
+  "depends_on": [],
+  "spec": {
+    "instance": "shell-gold",
+    "max_length": 9410
+  }
+}

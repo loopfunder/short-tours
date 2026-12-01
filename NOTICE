@@ -1,0 +1,8 @@
+Short Tours
+Copyright 2026 msanchezgrice and the contributors listed in the repository history.
+
+The code and documentation are licensed under Apache License 2.0 (LICENSE).
+Tour files in tours/ and original point sets in instances/ are published under
+Creative Commons Attribution 4.0 International (LICENSE-TOURS). Credit the
+tour author listed in tours/index.json and credit Short Tours for the point
+sets. The generated index carries those same content terms for the art data.

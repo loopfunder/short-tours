@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+*.log
+scratch/
+base/
+pr.git/
+_site/
+witnesses/
+.env
+.env.*
+# Local source brief and research notes
+SPEC.md
+IDEA.json

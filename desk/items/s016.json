@@ -1,0 +1,14 @@
+{
+  "item_id": "s016",
+  "title": "Silver - Chambered Shell",
+  "brief": "Find a closed route through all 216 points of Chambered Shell in instances/shell-silver.json. The sum of individually rounded leg lengths, including the return leg, must be at most 7131.\n\nStart with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.\n\nRead docs/FORMAT.md and save exactly one file at tours/s016.json. Run `node tools/desk-check/local.mjs tours/s016.json` and open your pull request titled s016.",
+  "acceptance": "One new UTF-8 JSON file at tours/s016.json, at most 4096 bytes, with every point visited once. The closed route is at most 7131 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s016.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "instance": "shell-silver",
+    "max_length": 7131
+  }
+}

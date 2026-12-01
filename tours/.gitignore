@@ -1,0 +1,2 @@
+# Keep the catalog directory present even when every route has been removed.
+/index.json

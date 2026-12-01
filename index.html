@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A gallery of single-line drawings made from short, closed routes through fixed points.">
+  <title>Short Tours — A gallery of single-line drawings</title>
+  <link rel="icon" href="./src/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead wrap">
+    <a class="brand" href="./"><img src="./src/mark.svg" width="28" height="28" alt="">Short Tours</a>
+    <a class="contribute" href="https://loopfunder.com/help-build/short-tours">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <section class="introduction" aria-labelledby="page-title">
+      <h1 id="page-title">Short Tours</h1>
+      <p>One line through every point. A gallery of drawings made by finding short routes through mathematical shapes.</p>
+    </section>
+    <p id="status" role="status">Loading the gallery…</p>
+    <noscript><p>Enable JavaScript to view the drawings.</p></noscript>
+    <section id="featured" class="featured" aria-labelledby="tour-title" hidden>
+      <div class="tour-info">
+        <p class="tour-id" id="tour-id"></p>
+        <div class="tour-copy">
+          <h2 id="tour-title" tabindex="-1"></h2>
+          <p class="byline" id="tour-author"></p>
+          <p class="description" id="tour-description"></p>
+        </div>
+        <dl class="tour-stats">
+          <div><dt>Route length</dt><dd id="tour-length"></dd></div>
+          <div><dt>Points visited</dt><dd id="tour-points"></dd></div>
+        </dl>
+        <nav class="tour-nav" aria-label="Browse drawings">
+          <span id="tour-position" aria-live="polite"></span>
+          <div class="arrows">
+            <a id="previous" aria-label="Previous tour"><span aria-hidden="true">←</span></a>
+            <a id="next" aria-label="Next tour"><span aria-hidden="true">→</span></a>
+          </div>
+        </nav>
+      </div>
+      <div class="feature-art" id="feature-art"></div>
+    </section>
+    <section id="collection" aria-labelledby="collection-title" hidden>
+      <div class="collection-heading">
+        <h2 id="collection-title">The gallery</h2>
+        <p id="gallery-count"></p>
+      </div>
+      <ul class="tour-grid" id="tour-grid"></ul>
+      <p class="scoring">Lengths are in grid units. Each leg is rounded separately, including the return to the start.</p>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <span>Short Tours</span>
+    <a href="./LICENSE-TOURS">Content licence</a>
+  </footer>
+</body>
+</html>

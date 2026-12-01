@@ -1,0 +1,14 @@
+{
+  "item_id": "s012",
+  "title": "A warm-up - Breaking Wave",
+  "brief": "Find a closed route through all 100 points of Breaking Wave in instances/wave-bronze.json. The sum of individually rounded leg lengths, including the return leg, must be at most 4454.\n\nStart at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.\n\nRead docs/FORMAT.md and save exactly one file at tours/s012.json. Run `node tools/desk-check/local.mjs tours/s012.json` and open your pull request titled s012.",
+  "acceptance": "One new UTF-8 JSON file at tours/s012.json, at most 4096 bytes, with every point visited once. The closed route is at most 4454 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "slot_path": "tours/s012.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "instance": "wave-bronze",
+    "max_length": 4454
+  }
+}
