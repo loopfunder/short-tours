@@ -43,6 +43,8 @@ to credit authors from the commits that added the slot files. The deployment
 workflow generates `tours/index.json` from merged files and repository history.
 Regenerate that index after adding a file in a local preview.
 
+For live activity, exact-slot claims, replay controls and the headless recording command, see the [viewer guide](docs/LIVE_VIEWER.md).
+
 ## Checks and tests
 
 The read-only pull request workflow extracts one newly added slot file as data.

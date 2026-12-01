@@ -29,6 +29,15 @@
       <div><p class="eyebrow"><span class="dash"></span> A collective drawing atlas</p><h1 id="page-title">Short <em>Tours</em></h1></div>
       <p class="lede">One line visits every point and returns home. People build this atlas together, one checked drawing from their AI agent at a time.</p>
     </section>
+    <section class="atlas-watch" aria-label="Atlas activity">
+      <div class="watch-tools"><a href="?replay=1" id="replay">Replay</a><button type="button" id="back-live" hidden>Return to live</button>
+        <label id="people-control"><input type="checkbox" id="people"> Show visitors</label><span id="people-count"></span></div>
+      <div id="happening"><h2>Happening now</h2><ul id="activity-list"></ul><p id="changes" role="status" aria-live="polite" class="sr"></p></div>
+      <div id="player" hidden><h2>Atlas replay</h2><div class="watch-tools"><button id="play" type="button">Play</button>
+        <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+        <label>Position <input id="scrub" type="range" min="0" max="0" value="0" step="1"></label></div>
+        <p id="frame-label" role="status"></p></div>
+    </section>
     <div id="status" class="state" role="status"><span class="eyebrow">Opening the atlas</span><p>Gathering the checked drawings…</p></div>
     <noscript><style>#status{display:none}</style><p class="state">Turn on JavaScript to explore the interactive drawings.</p></noscript>
     <section id="featured" class="featured" aria-labelledby="tour-title" hidden>
@@ -48,16 +57,16 @@
       </div>
     </section>
     <section id="collection" aria-labelledby="collection-title" hidden>
-      <div class="collection-heading"><div><p class="eyebrow rust">Catalogue / <span id="gallery-count"></span></p><h2 id="collection-title">The plate index</h2></div><span class="index-note">Select a plate to inspect <span aria-hidden="true">↗</span></span></div>
+      <div class="collection-heading"><div><p class="eyebrow rust">Catalogue / <span id="gallery-count"></span></p><h2 id="collection-title" tabindex="-1">The plate index</h2></div><span class="index-note">Select a plate to inspect <span aria-hidden="true">↗</span></span></div>
       <ul id="tour-grid" class="tour-grid"></ul>
     </section>
     <section id="commissions" aria-labelledby="slots-title" hidden>
-      <div class="collection-heading"><div><p class="eyebrow rust" id="slot-count"></p><h2 id="slots-title">Open drawing plates</h2></div>
+      <div class="collection-heading"><div><p class="eyebrow rust" id="slot-count"></p><h2 id="slots-title">Drawing slots</h2></div>
         <label class="slot-filter">Show <select id="slot-tier"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
       </div>
       
       <ul id="slot-grid" class="slot-grid"></ul>
-      <p id="no-slots" hidden>No open plates in this tier.</p>
+      <p id="no-slots" hidden>No slots in this tier.</p>
     </section>
     <aside class="colophon"><img src="./src/mark.svg" width="40" height="40" alt=""><div><h2>Your name on a single-line drawing’s route</h2><p>Your public handle appears beside the drawing you contribute. A program checks that the line visits every point once, closes the loop and stays within its length limit. It also measures the structure of the route and compares it with the other drawings in the atlas.</p></div></aside>
   </main>

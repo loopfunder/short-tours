@@ -116,3 +116,34 @@ h1 em { font-weight: 400; color: var(--accent); }
 .slot-info details p { margin-block: 7px; }
 .slot-link { display: inline-block; padding-block: 8px; font-size: .82rem; font-weight: 550; }
 @media (max-width: 780px) { .slot-grid { grid-template-columns: 1fr; gap: 0; } }
+
+.atlas-watch { border-block: 1px solid var(--edge); margin-bottom: 20px; padding: 12px 0; }
+.atlas-watch h2 { font-size: 1.45rem; margin-block: 4px 8px; }
+.watch-tools { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; font-size: .86rem; }
+.watch-tools a, .watch-tools label, .watch-tools button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.watch-tools button, .watch-tools select { background: var(--panel); color: inherit; border: 1px solid var(--edge); border-radius: 3px; padding: 5px 10px; }
+#activity-list { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: 5px 18px; }
+#activity-list li, #frame-label { color: var(--soft); font-size: .83rem; }
+.slot-grid > li { display: block; }
+.slot-grid > li > details > summary { position: relative; display: grid; grid-template-columns: minmax(65px, 30%) 1fr; align-items: center; gap: 14px; cursor: pointer; }
+.slot-grid summary::-webkit-details-marker { display: none; }
+.slot-title { display: block; font: 1.5rem/1.15 var(--serif); }
+.slot-marker { display: block; color: var(--accent); font: .76rem var(--mono); margin-top: 4px; }
+.slot-grid li[data-state=claimed] .slot-marker::before { content: '⚑ '; }
+.slot-info { padding: 12px 4px; font-size: .85rem; }
+.slot-info ul { padding-left: 20px; margin-block: 8px; }
+.slot-info p { margin-block: 6px; }
+.slot-link { min-height: 44px; }
+.historical { display: grid; align-content: center; border: 1px dashed var(--soft); padding: 16px; aspect-ratio: 4/3; }
+.historical h3 { font-size: 1.25rem; }
+.historical p { font-size: .8rem; }
+.visitor-dot { position: absolute; z-index: 2; border-radius: 50%; width: 10px; height: 10px; background: var(--mount); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--mount); transform: translate(-50%, -50%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-state=submitted] summary, [data-state=checked] summary, [data-state=agreeing] summary { animation: checking 2s ease-in-out infinite alternate; }
+  .arriving { animation: placed 1.2s ease-out; }
+  @keyframes checking { from { outline: 1px dashed var(--edge); } to { outline: 2px dashed var(--accent); } }
+  @keyframes placed { from { background-color: var(--honey); transform: translateY(-5px); } }
+}
+.slot-grid summary > svg { width: 100%; aspect-ratio: 4/3; background: var(--sage); color: var(--pen); }
+.slot-grid summary::after { content: '⌄'; position: absolute; right: 4px; bottom: 4px; color: var(--accent); }
+.slot-grid details[open] summary::after { content: '⌃'; }

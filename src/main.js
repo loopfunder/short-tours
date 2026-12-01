@@ -1,5 +1,9 @@
 import { drawingPath, routeNotes, selectTour } from './gallery.js';
 
+import { Atlas, claimUrl, handle, label, relative, watchAtlas } from './live.js';
+import { player } from './player.js';
+import { visitors } from './visitors.js';
+
 const number = new Intl.NumberFormat('en');
 const byId = (id) => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -65,6 +69,7 @@ function card(tour) {
   const li = document.createElement('li');
   const link = document.createElement('a');
   link.className = 'tour-card';
+  li.dataset.plate = tour.id;
   link.href = `#${tour.id}`;
   const image = document.createElement('div');
   image.className = 'card-art';
@@ -83,19 +88,12 @@ function card(tour) {
   return { li, link };
 }
 
-function showGallery(tours) {
-  const cards = tours.map(card);
-  const rank = { showcase: 0, standard: 1, starter: 2 };
-  const display = tours.map((tour, i) => ({ tour, card: cards[i] })).sort((a, b) => rank[a.tour.tier] - rank[b.tour.tier]);
-  byId('tour-grid').replaceChildren(...display.map(({ card }) => card.li));
-  byId('gallery-count').textContent = `${tours.length} ${tours.length === 1 ? 'plate' : 'plates'}`;
-  byId('featured').hidden = false;
-  byId('collection').hidden = false;
-  status.hidden = true;
+function gallery() {
+  let tours = [], cards = [], display = [];
   const previous = byId('previous');
   const next = byId('next');
   const nav = byId('featured').querySelector('.tour-nav');
-  nav.hidden = tours.length < 2;
+
   const art = byId('feature-art');
   const points = byId('points');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -115,7 +113,7 @@ function showGallery(tours) {
   trace.addEventListener('click', () => traceRoute(3200));
   const copy = byId('copy-link');
   const manual = byId('manual-link');
-  let feedbackTimer;
+  let feedbackTimer, selectedGeometry;
   copy.addEventListener('click', async event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -137,8 +135,10 @@ function showGallery(tours) {
     }
   });
 
-  const render = () => {
-    const current = selectTour(tours, location.hash || '#' + display[0].tour.id);
+  const render = preferred => {
+    if (!tours.length) return;
+    const fragment = typeof preferred === 'string' ? '#' + preferred : location.hash;
+    const current = selectTour(tours, tours.some(t => '#' + t.id === fragment) ? fragment : '#' + display[0].tour.id);
     const i = tours.indexOf(current);
     clearTimeout(feedbackTimer);
     manual.hidden = true;
@@ -146,6 +146,7 @@ function showGallery(tours) {
     copy.href = `#${current.id}`;
     byId('announcement').textContent = '';
     document.title = `${current.title} · Short Tours`;
+    byId('featured').dataset.plate = current.id;
     byId('plate-no').textContent = `Plate ${current.id.toUpperCase()}`;
     byId('figure').textContent = `Fig. ${String(i + 1).padStart(2, '0')}`;
     byId('tour-title').textContent = current.title;
@@ -157,8 +158,13 @@ function showGallery(tours) {
     byId('tour-position').textContent = `${i + 1} / ${tours.length}`;
     const notes = routeNotes(current);
     byId('route-observation').textContent = `A typical leg measures ${number.format(notes.median)} units (median). The longest spans ${number.format(notes.longest)} units between points ${notes.from} and ${notes.to}.`;
-    art.replaceChildren(drawing(current, notes));
-    traceRoute(1400);
+    const geometry = JSON.stringify([current.id, current.points, current.order, current.description]);
+    if (geometry !== selectedGeometry) {
+      art.replaceChildren(drawing(current, notes));
+      traceRoute(1400);
+      selectedGeometry = geometry;
+    }
+    presence.paint();
     previous.href = `#${tours[(i - 1 + tours.length) % tours.length].id}`;
     next.href = `#${tours[(i + 1) % tours.length].id}`;
     for (const [index, { link }] of cards.entries()) {
@@ -180,49 +186,219 @@ function showGallery(tours) {
   };
   byId('tour-grid').addEventListener('click', openDrawing);
   nav.addEventListener('click', openDrawing);
-  render();
-}
-
-function showSlots(slots) {
-  const filter = byId('slot-tier');
-  const render = () => {
-    const visible = slots.filter(slot => filter.value === 'all' || slot.detail.tier === filter.value);
-    byId('slot-count').textContent = `${visible.length} open ${visible.length === 1 ? 'plate' : 'plates'}`;
-    byId('no-slots').hidden = visible.length > 0;
-    byId('slot-grid').replaceChildren(...visible.map(({ id, title, detail }) => {
-      const li = document.createElement('li');
-      const info = document.createElement('div');
-      info.className = 'slot-info';
-      const label = `${id.toUpperCase()} · ${detail.tier}`;
-      const cost = `${detail.effort.minutes} min · ${detail.effort.model} model`;
-      const requirements = document.createElement('details');
-      const list = document.createElement('ul');
-      list.append(...detail.needs.map(need => textElement('li', '', need)));
-      requirements.append(textElement('summary', '', 'Route requirements'), list, textElement('p', '', detail.effort.why));
-      const link = textElement('a', 'slot-link', 'Add this piece with your own agent');
-      link.href = 'https://loopfunder.com/help-build/short-tours';
-      link.setAttribute('aria-label', `Add this piece with your own agent — ${title}, ${id}`);
-      info.append(textElement('p', 'eyebrow rust', label), textElement('h3', '', title),
-        textElement('p', 'slot-summary', detail.summary), textElement('p', 'figures', cost), requirements, link);
-      li.append(thumbnail(detail.preview, 'slot-thumbnail'), info);
+  return (nextTours, outlines, highlight, replaying, preferred) => {
+    const grid = byId('tour-grid');
+    const focusId = document.activeElement.closest('#tour-grid [data-plate]')?.dataset.plate;
+    tours = nextTours;
+    cards = tours.map(tour => {
+      const c = card(tour);
+      const arrival = atlas.arrivals.get(tour.id);
+      if (arrival && !replaying) {
+        const credit = c.li.querySelector('.credit');
+        credit.textContent = 'Placed by ' + (handle(arrival.handle) || tour.author);
+      }
+      if (highlight.has(tour.id)) c.li.classList.add('arriving');
+      return c;
+    });
+    const rank = { showcase: 0, standard: 1, starter: 2 };
+    display = tours.map((tour, i) => ({ tour, card: cards[i] })).sort((a,b) => rank[a.tour.tier] - rank[b.tour.tier]);
+    const former = outlines.map(row => {
+      const li = textElement('li', 'historical', '');
+      li.dataset.plate = row.item_id;
+      li.append(textElement('h3', '', row.title || row.item_id),
+        textElement('p', '', 'Historical outline · ' + row.item_id.toUpperCase()));
       return li;
-    }));
+    });
+    grid.replaceChildren(...display.map(({card}) => card.li), ...former);
+    if (focusId) (grid.querySelector(`[data-plate="${focusId}"] a`) || byId('collection-title')).focus({preventScroll:true});
+    const count = tours.length + outlines.length;
+    byId('gallery-count').textContent = count + (count === 1 ? ' plate' : ' plates');
+    byId('featured').hidden = !tours.length;
+    byId('collection').hidden = !count && !replaying;
+    nav.hidden = tours.length < 2;
+    status.hidden = Boolean(count) || replaying;
+    if (!count && !replaying) status.textContent = 'The first plate is still to come.';
+    if (!tours.length) {
+      selectedGeometry = null;
+      art.replaceChildren();
+      document.title = 'Short Tours — A collective drawing atlas';
+    } else render(preferred);
   };
-  filter.addEventListener('change', render);
-  byId('commissions').hidden = slots.length === 0;
-  render();
 }
 
-try {
-  const response = await fetch('./tours/index.json');
-  if (!response.ok) throw new Error('index unavailable');
-  const { version, tours, slots = [] } = await response.json();
-  if (version !== 1 || !Array.isArray(tours)) throw new Error('invalid index');
-  showSlots(slots);
-  if (tours.length === 0) status.replaceChildren(textElement('span', 'eyebrow', 'An open edition'), textElement('h2', '', 'The first plate is still to come.'), textElement('p', '', 'There are no checked drawings yet. Add a piece with your agent to begin the atlas.'));
-  else showGallery(tours);
-} catch {
-  const retry = textElement('button', '', 'Try again');
-  retry.addEventListener('click', () => location.reload());
-  status.replaceChildren(textElement('span', 'eyebrow', 'Catalogue unavailable'), textElement('p', '', 'The drawings could not be loaded.'), retry);
+function slotCard({id, title, detail, points}, marker) {
+  const li = document.createElement('li');
+  li.id = id;
+  li.dataset.plate = id;
+  li.dataset.state = marker?.state || 'open';
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  const labelBox = document.createElement('span');
+  labelBox.append(textElement('span', 'eyebrow rust', id.toUpperCase() + ' · ' + detail.tier),
+    textElement('span', 'slot-title', title),
+    textElement('span', 'figures', detail.effort.minutes + ' min · ' + detail.effort.model + ' effort'),
+    textElement('span', 'slot-marker', label(marker)));
+  let preview;
+  if (points) {
+    preview = document.createElementNS(svgNS, 'svg');
+    preview.setAttribute('aria-hidden', 'true');
+    preview.setAttribute('viewBox', drawingPath({points, order:[]}).viewBox);
+    const dots = document.createElementNS(svgNS, 'path');
+    dots.setAttribute('d', points.map(([x,y]) => 'M' + x + ' ' + y + 'h0.1').join(''));
+    dots.setAttribute('stroke', 'currentColor');
+    dots.setAttribute('stroke-linecap','round');
+    dots.setAttribute('stroke-width','12');
+    preview.append(dots);
+  } else preview = thumbnail(detail.preview, 'slot-thumbnail');
+  summary.append(preview, labelBox);
+  const info = textElement('div', 'slot-info', '');
+  const list = document.createElement('ul');
+  list.append(...detail.needs.map(need => textElement('li', '', need)));
+  info.append(textElement('p', 'slot-summary', detail.summary));
+  if (list.children.length) info.append(list);
+  if (detail.effort.why) info.append(textElement('p', '', detail.effort.why));
+  details.append(summary, info);
+  li.append(details);
+  if (!marker) {
+    info.append(textElement('p', '', 'How it works · Reserve this plate on the board and give its instructions to your agent.'));
+    const link = textElement('a', 'slot-link', 'Claim this spot');
+    link.href = claimUrl(id);
+    li.append(link);
+  }
+  return li;
 }
+
+const atlas = new Atlas();
+const drawGallery = gallery();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const filter = byId('slot-tier');
+let galleryKey, drawn = new Set(), stripKey, announcementKey;
+let replaying = false, frame = null;
+const slotCache = new Map();
+
+function renderSlots() {
+  const slots = atlas.slots.filter(s => filter.value === 'all' || s.detail.tier === filter.value);
+  byId('commissions').hidden = (replaying && !frame?.end) || !atlas.slots.length;
+  if (replaying && !frame?.end) return;
+  const grid = byId('slot-grid');
+  const visible = new Set(slots.map(s => s.id));
+  for (const li of [...grid.children]) if (!visible.has(li.id)) li.remove();
+  for (const [i, slot] of slots.entries()) {
+    const marker = atlas.marker(slot.id);
+    const key = JSON.stringify([slot, marker?.state, label(marker)]);
+    let entry = slotCache.get(slot.id);
+    if (entry?.key !== key) {
+      const li = slotCard(slot, marker);
+      const previous = entry?.li;
+      if (previous?.firstChild.open || location.hash === '#' + slot.id) li.firstChild.open = true;
+      const focused = previous?.contains(document.activeElement);
+      previous?.replaceWith(li);
+      if (focused) li.querySelector('summary').focus({preventScroll:true});
+      entry = {key, li};
+      slotCache.set(slot.id, entry);
+    }
+    if (grid.children[i] !== entry.li) grid.insertBefore(entry.li, grid.children[i] || null);
+  }
+  const open = slots.filter(s => !atlas.marker(s.id)).length;
+  byId('slot-count').textContent = open + ' open · ' + slots.length + ' in view';
+  byId('no-slots').hidden = slots.length > 0;
+}
+
+function strip() {
+  const pending = atlas.slots.flatMap(s => {
+    const row = atlas.marker(s.id);
+    return row ? [{text: s.title + ' · ' + label(row), at: row.since || row.at}] : [];
+  });
+  const latest = atlas.tours.filter(t => atlas.arrivals.has(t.id))
+    .sort((a,b) => Date.parse(atlas.arrivals.get(b.id).at) - Date.parse(atlas.arrivals.get(a.id).at)).slice(0, 5)
+    .map(t => {
+      const arrival = atlas.arrivals.get(t.id);
+      return {text: t.title + ' · Placed by ' + (handle(arrival.handle) || t.author), at: arrival.at};
+    });
+  const changes = atlas.transitions.map(e => ({
+    text: (e.title || e.id.toUpperCase()) + (e.kind === 'removed' ? ' · Drawing removed' : ' · Slot reopened'),
+    at: e.at
+  }));
+  const rows = [...pending, ...latest, ...changes];
+  const lines = rows.map(r => r.text + ' · ' + relative(r.at));
+  if (!lines.length) lines.push('No recent activity.');
+  const key = JSON.stringify(lines);
+  if (key !== stripKey) {
+    byId('activity-list').replaceChildren(...lines.map(line => textElement('li', '', line)));
+    stripKey = key;
+  }
+  const summary = rows.map(r => r.text);
+  if (JSON.stringify(summary) !== announcementKey) {
+    const old = JSON.parse(announcementKey || '[]');
+    const changes = summary.filter(line => !old.includes(line));
+    if (changes.length) byId('changes').textContent = changes.join('. ');
+    announcementKey = JSON.stringify(summary);
+  }
+}
+
+function render() {
+  if (!atlas.index) return;
+  const tours = replaying ? frame?.tours ?? [] : atlas.tours;
+  const outlines = replaying ? frame?.outlines ?? [] : [];
+  const key = JSON.stringify([replaying, frame?.end, tours, outlines, replaying ? [] : [...atlas.arrivals]]);
+  if (key !== galleryKey) {
+    const ids = new Set(tours.map(t => t.id));
+    const focusedSlot = document.activeElement.closest('#slot-grid [data-plate]')?.dataset.plate;
+    const added = new Set([...ids].filter(id => galleryKey && !drawn.has(id)));
+    const latest = frame?.last;
+    const preferred = !frame?.end && !latest?.remove && ids.has(latest?.id) ? latest.id : undefined;
+    drawGallery(tours, outlines, added, replaying && !frame?.end, preferred);
+    galleryKey = key;
+    drawn = ids;
+    if (focusedSlot && ids.has(focusedSlot))
+      byId('tour-grid').querySelector(`[data-plate="${focusedSlot}"] a`)?.focus({preventScroll:true});
+  }
+  renderSlots();
+  if (!replaying) strip();
+  presence.paint();
+}
+
+const presence = visitors(reduced);
+let located = false;
+const watch = watchAtlas(atlas, () => {
+  render();
+  playback.ready();
+  if (!located && atlas.index) { located = true; locateSlot(); }
+}, () => {
+  const retry = textElement('button', '', 'Try again');
+  retry.onclick = () => location.reload();
+  status.replaceChildren(textElement('p', '', 'The drawings could not be loaded.'), retry);
+});
+function sync() {
+  // On a direct replay link the local index must load before playback can start.
+  watch(!document.hidden && (!replaying || !atlas.index));
+  presence.setLive(!document.hidden && !replaying);
+}
+const playback = player({atlas, reduced, mode(active) {
+  replaying = active;
+  byId('tour-position').setAttribute('aria-live', active ? 'off' : 'polite');
+  frame = null;
+  sync();
+  render();
+}, draw(next) {
+  frame = next;
+  sync();
+  render();
+}});
+filter.onchange = renderSlots;
+function locateSlot() {
+  const id = location.hash.slice(1);
+  const slot = atlas.slots.find(s => s.id === id);
+  if (!slot || replaying) return;
+  if (filter.value !== 'all' && filter.value !== slot.detail.tier) filter.value = 'all';
+  renderSlots();
+  const li = byId(id);
+  li.firstChild.open = true;
+  li.scrollIntoView({block:'center'});
+}
+window.addEventListener('hashchange', locateSlot);
+document.addEventListener('visibilitychange', sync);
+window.addEventListener('pagehide', () => { watch(false); presence.setLive(false); });
+window.addEventListener('pageshow', sync);
+playback.syncURL();
+sync();

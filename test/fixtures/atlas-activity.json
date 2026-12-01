@@ -1,0 +1,8 @@
+[
+  {"now":"2026-12-01T17:00:00Z","cursor":"c1","live":[{"item_id":"s007","title":"Hourglass","handle":"~ada","state":"claimed","since":"2026-12-01T17:00:00Z"}],"events":[{"seq":1,"kind":"claimed","item_id":"s007","at":"2026-12-01T17:00:00Z","handle":"~ada","title":"Hourglass"}]},
+  {"now":"2026-12-01T17:01:00Z","cursor":"c2","live":[{"item_id":"s007","title":"Hourglass","handle":"~ada","state":"submitted","since":"2026-12-01T17:01:00Z"}],"events":[{"seq":2,"kind":"submitted","item_id":"s007","at":"2026-12-01T17:01:00Z","handle":"~ada","title":"Hourglass"}]},
+  {"now":"2026-12-01T17:02:00Z","cursor":"c3","live":[],"events":[{"seq":3,"kind":"accepted","item_id":"s007","title":"Hourglass","at":"2026-12-01T17:02:00Z","handle":"~ada"}]},
+  {"now":"2026-12-01T17:03:00Z","cursor":"c4","live":[],"events":[{"seq":4,"kind":"removed","item_id":"s007","title":"Hourglass","at":"2026-12-01T17:03:00Z","handle":"~ada"}]},
+  {"now":"2026-12-01T17:04:00Z","cursor":"c5","live":[{"item_id":"s007","title":"Hourglass","state":"claimed","handle":"~lee","since":"2026-12-01T17:04:00Z"}],"events":[{"seq":5,"kind":"claimed","item_id":"s007","title":"Hourglass","at":"2026-12-01T17:04:00Z","handle":"~lee"}]},
+  {"now":"2026-12-01T17:05:00Z","cursor":"c6","live":[],"events":[{"seq":6,"kind":"released","item_id":"s007","title":"Hourglass","at":"2026-12-01T17:05:00Z","handle":"~lee"}]}
+]
