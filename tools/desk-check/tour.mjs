@@ -5,6 +5,7 @@ import { lstatSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { craftFailure, profileDistance, routeCraft, routeProfile } from './lib/route-quality.mjs';
 import { tourLength } from '../../src/distance.js';
 import { parseStrictJson } from './lib/strict-json.mjs';
 import { decodeUtf8, finish, readBoundedFile as readLimitedFile, safeText, summary } from './lib/common.mjs';
@@ -39,6 +40,30 @@ function objectWithKeys(value, keys) {
     Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
 }
 
+const qualityBounds = {
+  min_points: [3, MAX_POINTS], axis_support: [0, 64], max_crossings: [0, MAX_POINTS ** 2],
+  max_gain: [0, MAX_TARGET], min_distance: [1, 100],
+};
+
+function validQuality(value) {
+  return objectWithKeys(value, Object.keys(qualityBounds)) &&
+    Object.entries(qualityBounds).every(([name, [low, high]]) =>
+      Number.isInteger(value[name]) && value[name] >= low && value[name] <= high);
+}
+
+export function readLegacy(specsDir) {
+  const records = jsonBase(resolve(specsDir, '../legacy.json'));
+  if (!records || typeof records !== 'object' || Array.isArray(records) ||
+      !Object.entries(records).every(([id, hash]) => ids.has(id) && typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash))) {
+    throw new Error('invalid base legacy digest list');
+  }
+  return records;
+}
+
+export function archived(records, id, text) {
+  return Object.hasOwn(records, id) && createHash('sha256').update(text).digest('hex') === records[id];
+}
+
 export function loadItem(specsDir, itemId) {
   if (!ids.has(itemId)) throw new Error('select a slot from s001 to s033');
   const slot_path = `tours/${itemId}.json`;
@@ -52,7 +77,7 @@ export function loadItem(specsDir, itemId) {
     throw new Error(`base item ${itemId} must name itself and slot ${slot_path}`);
   }
   const { spec } = item;
-  if (!objectWithKeys(spec, ['instance', 'max_length']) ||
+  if (!objectWithKeys(spec, ['instance', 'max_length', 'quality']) || !validQuality(spec.quality) ||
       typeof spec.instance !== 'string' || spec.instance.length > 48 ||
       spec.instance.trim() !== spec.instance || !instanceName.test(spec.instance) ||
       !Number.isSafeInteger(spec.max_length) || spec.max_length < 1 || spec.max_length > MAX_TARGET) {
@@ -72,7 +97,7 @@ export function loadItem(specsDir, itemId) {
     throw new Error(`base instance ${spec.instance} needs a title, description and 3 to ${MAX_POINTS} points`);
   }
   validateGeometry(points, `base instance ${spec.instance}`);
-  return { slot_path, check_kind: item.check_kind, points_value: item.points, points, title, description, target: spec.max_length };
+  return { slot_path, quality: spec.quality, detail: item.detail, check_kind: item.check_kind, points_value: item.points, points, title, description, target: spec.max_length };
 }
 
 function validateGeometry(points, label) {
@@ -144,7 +169,7 @@ function cycleKey(points, order) {
   return slots.join(';');
 }
 
-export function checkTour(text, { expectedId, points, target, existing = [] } = {}) {
+export function checkTour(text, { expectedId, points, target, quality, historical = false, existing = [] } = {}) {
   if (!Array.isArray(points) || points.length < 3 || points.length > MAX_POINTS ||
       !Number.isSafeInteger(target) || target < 1 || target > MAX_TARGET) {
     return reject('invalid point count or length target on base');
@@ -161,16 +186,25 @@ export function checkTour(text, { expectedId, points, target, existing = [] } = 
   const stats = { points: points.length, length: tourLength(points, data.order), target };
   if (stats.length > target) return reject(`tour length ${stats.length} exceeds target ${target}; shorten it by at least ${stats.length - target}`, stats);
   const key = cycleKey(points, data.order);
+  if (quality && !validQuality(quality)) return reject('invalid base quality limits', stats);
+  if (quality && !historical) {
+    const reason = craftFailure(points.length, routeCraft(points, data.order), quality);
+    if (reason) return reject(reason, stats);
+  }
+  const profile = quality && routeProfile(points, data.order);
+  const minDistance = historical ? 0 : quality?.min_distance ?? 0;
   for (const other of existing) {
     if (!other || !ids.has(other.id)) return reject('invalid merged tour record');
     // The registry caches keys from previously successful judgements. Raw
     // comparison records also enter through the public in-memory API.
     let priorKey = other.key;
+    let peerProfile = other.profile;
     if (priorKey === undefined) {
       try {
         validateGeometry(other.points, 'merged point set');
         validatePermutation(other.order, other.points.length);
         priorKey = cycleKey(other.points, other.order);
+        if (profile) peerProfile = routeProfile(other.points, other.order);
       } catch (error) {
         return reject(`invalid merged tour ${other.id}: ${error.message}`);
       }
@@ -180,8 +214,23 @@ export function checkTour(text, { expectedId, points, target, existing = [] } = 
     if (priorKey === key) {
       return reject(`same cycle as tours/${other.id}.json; changing the start or direction does not make a new tour`, stats);
     }
+    if (profile) {
+      const peerMinimum = other.minDistance ?? 0;
+      if (!(peerProfile instanceof Float64Array) || peerProfile.length !== profile.length ||
+          !peerProfile.every(v => Number.isFinite(v) && v >= 0 && v <= 1) ||
+          !Number.isInteger(peerMinimum) || peerMinimum < 0 || peerMinimum > 100) {
+        return reject('invalid merged route profile or distance requirement', stats);
+      }
+      const reason = distanceFailure(profile, peerProfile, other.id, Math.max(minDistance, peerMinimum));
+      if (reason) return reject(reason, stats);
+    }
   }
-  return { ok: true, errors: [], data, stats, key };
+  return { ok: true, errors: [], data, stats, key, profile, minDistance };
+}
+
+function distanceFailure(a, b, id, required) {
+  const score = profileDistance(a, b);
+  if (score < required) return `route distance to tours/${id}.json is ${score.toFixed(2)}%, this pair needs ${required}% (short by ${(required - score).toFixed(2)}%)`;
 }
 
 function submissionText(file, gate) {
@@ -194,24 +243,31 @@ function submissionText(file, gate) {
   return decoded.text;
 }
 
-export function checkTourFile(file, { itemId, specsDir, existingDir, gate } = {}) {
+export function checkTourFile(file, { itemId, specsDir, existingDir, gate, published = false } = {}) {
   try {
     const item = loadItem(specsDir, itemId);
-    const result = checkTour(submissionText(file, gate), { expectedId: itemId, ...item });
+    const text = submissionText(file, gate);
+    const records = readLegacy(specsDir);
+    const here = realpathSync(file);
+    const catalog = realpathSync(existingDir);
+    const historical = published && !gate && here === join(catalog, itemId + '.json') && archived(records, itemId, text);
+    const result = checkTour(text, { expectedId: itemId, ...item, historical });
     if (!result.ok) return result;
 
     if (!statSync(existingDir).isDirectory()) throw new Error('merged tours path must be a directory');
-    const submissionPath = realpathSync(file);
     // Only these 33 paths can ever enter the gallery. Ignore the generated
     // index. A corrupt in-scope base entry fails closed.
     for (const id of IDS) {
       const path = join(existingDir, `${id}.json`);
       if (!lstatSync(path, { throwIfNoEntry: false })) continue;
-      if (!gate && id === itemId && resolve(existingDir, `${id}.json`) === submissionPath) continue;
+      if (!gate && id === itemId && join(catalog, `${id}.json`) === here) continue;
       try {
-        const merged = checkTour(submissionText(path), { expectedId: id, ...loadItem(specsDir, id) });
+        const peerText = submissionText(path);
+        const merged = checkTour(peerText, { expectedId: id, ...loadItem(specsDir, id), historical: archived(records, id, peerText) });
         if (!merged.ok) throw new Error(merged.errors[0]);
         if (merged.key === result.key) return reject(`same cycle as tours/${id}.json; changing the start or direction does not make a new tour`, result.stats);
+        const reason = distanceFailure(result.profile, merged.profile, id, Math.max(result.minDistance, merged.minDistance));
+        if (reason) return reject(reason, result.stats);
       } catch (error) {
         throw new Error(`could not verify merged tours/${id}.json (${error.code ?? error.message})`);
       }

@@ -1,14 +1,38 @@
 {
   "item_id": "s004",
-  "title": "A warm-up - Paper Kite",
-  "brief": "Find a closed route through all 103 points of Paper Kite in instances/kite-bronze.json. The sum of individually rounded leg lengths, including the return leg, must be at most 4726.\n\nStart at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.\n\nRead docs/FORMAT.md and save exactly one file at tours/s004.json. Run `node tools/desk-check/local.mjs tours/s004.json` and open your pull request titled s004.",
-  "acceptance": "One new UTF-8 JSON file at tours/s004.json, at most 4096 bytes, with every point visited once. The closed route is at most 4726 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Starter - Paper Kite",
+  "brief": "Lead a line down the Paper Kite from its broad diamond into the folded tail. The narrow joint gives the atlas a study in changing direction without doubling back. Use the points in instances/kite-bronze.json for this starter plate.\n\nVisit all 103 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 4726 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s004.json and title the pull request s004.",
+  "acceptance": "The starter slot accepts one UTF-8 JSON file at tours/s004.json of at most 4096 bytes. Visit all 103 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 4726 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s004.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "instance": "kite-bronze",
-    "max_length": 4726
+    "max_length": 4726,
+    "quality": {
+      "min_points": 80,
+      "axis_support": 2,
+      "max_gain": 4,
+      "max_crossings": 0,
+      "min_distance": 8
+    }
+  },
+  "detail": {
+    "summary": "Lead a line down the Paper Kite from its broad diamond into the folded tail. The narrow joint gives the atlas a study in changing direction without doubling back.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Build a short walk, remove crossings and inspect the few remaining profitable reversals."
+    },
+    "preview": "thumbs/slot-s004.svg",
+    "needs": [
+      "Visit all 103 assigned points once (tier minimum 80) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 4726 units.",
+      "Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 4 grid units.",
+      "Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

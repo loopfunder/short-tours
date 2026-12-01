@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadProject, matchSlot, isSafePath } from '../lib/common.mjs';
 import { makeItems } from '../make-items.mjs';
-import { makeInstances, TIERS } from '../make-instances.mjs';
+import { makeInstances } from '../make-instances.mjs';
 import { IDS, MAX_BYTES } from '../tour.mjs';
 
 const root = new URL('../../../', import.meta.url);
@@ -46,6 +46,22 @@ test('every shipped point set and work item is reproducible and has the desk fie
     assert.ok(item.brief.includes(`node tools/desk-check/local.mjs ${item.slot_path}`));
     assert.ok(item.acceptance.includes('ACCEPTED'));
     assert.deepEqual(item.depends_on, []);
-    assert.equal(item.points, tier === 'seed' ? 10 : (1 + TIERS.indexOf(tier)) * 10);
+    const level = tier === 'seed' ? ['starter', 'standard', 'showcase'][index] :
+      { bronze: 'starter', silver: 'standard', gold: 'showcase' }[tier];
+    const { detail } = item;
+    assert.deepEqual(Object.keys(detail).sort(), ['effort', 'needs', 'preview', 'summary', 'tier']);
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes', 'model', 'why']);
+    assert.ok(detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(detail.effort.model));
+    assert.ok(detail.effort.why.length > 0 && detail.effort.why.length <= 200);
+    assert.equal(detail.tier, level);
+    assert.equal(detail.preview, `thumbs/slot-${id}.svg`);
+    assert.ok(detail.needs.length >= 1 && detail.needs.length <= 8);
+    for (const line of detail.needs) {
+      assert.ok(line.length > 0 && line.length <= 120 && !line.includes('\n'));
+      assert.ok(item.acceptance.includes(line) && item.brief.includes(line));
+    }
+    assert.equal(item.points, { starter: 1, standard: 3, showcase: 6 }[level]);
   }
 });

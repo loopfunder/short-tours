@@ -10,7 +10,7 @@ import { checkTourFile } from '../tools/desk-check/tour.mjs';
 const payload = Buffer.from('{"id":"s004","title":"A closed route","order":[0,1,2,3]}');
 const instance = { title: 'Rectangle', description: 'A four-point rectangle.', points: [[0, 0], [4, 0], [4, 3], [0, 3]] };
 const slot = 'tours/s004.json';
-const specs = (id, length = 14, name = 'rectangle') => ({ item_id: id, slot_path: `tours/${id}.json`, spec: { instance: name, max_length: length } });
+const specs = (id, length = 14, name = 'rectangle') => ({ item_id: id, slot_path: `tours/${id}.json`, spec: { instance: name, max_length: length, quality: { min_points: 3, axis_support: 0, max_gain: 4, max_crossings: 0, min_distance: 1 } } });
 const write = (file, data) => writeFileSync(file, JSON.stringify(data));
 
 function fixture(t) {
@@ -20,6 +20,7 @@ function fixture(t) {
   const existingDir = join(root, 'tours');
   const specsDir = join(root, 'desk/items');
   for (const dir of [existingDir, specsDir, join(root, 'instances')]) mkdirSync(dir, { recursive: true });
+  write(join(root, 'desk/legacy.json'), {});
   const item = join(specsDir, 's004.json');
   const geometry = join(root, 'instances/rectangle.json');
   const file = join(root, 'submission.json');

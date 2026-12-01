@@ -3,6 +3,7 @@
 // listing written to a file, and the gate CLI reading the repository as data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +28,7 @@ const project = {
 
 const BASE_TOUR = { id: 's001', title: 'Base tour', order: [0, 2, 1, 3] };
 const GOOD_TOUR = { id: 's002', title: 'Test tour', order: [0, 1, 2, 3] };
-const itemFor = (id) => ({ item_id: id, slot_path: `tours/${id}.json`, spec: { instance: 'square', max_length: 20 } });
+const itemFor = (id) => ({ item_id: id, slot_path: `tours/${id}.json`, spec: { instance: 'square', max_length: 20, quality: { min_points: 3, axis_support: 0, max_gain: 4, max_crossings: 0, min_distance: 1 } } });
 
 function makeRepo(prChange, proj = project) {
   const root = mkdtempSync(join(scratchRoot, 'desk-gate-'));
@@ -82,6 +83,8 @@ function runRest({ root, scratch }, gateStatus, { existing, specs } = {}) {
   }));
   mkdirSync(baseTours, { recursive: true });
   mkdirSync(baseSpecs, { recursive: true });
+  const oldTour = createHash('sha256').update(JSON.stringify(BASE_TOUR)).digest('hex');
+  writeFileSync(join(root, 'desk/legacy.json'), JSON.stringify({ s001: oldTour }));
   for (const [name, text] of Object.entries(existing ?? { 's001.json': JSON.stringify(BASE_TOUR) })) {
     writeFileSync(join(baseTours, name), text);
   }

@@ -1,14 +1,38 @@
 {
   "item_id": "s029",
-  "title": "Gold - Night Cup",
-  "brief": "Find a closed route through all 519 points of Night Cup in instances/cup-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 10600.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s029.json. Run `node tools/desk-check/local.mjs tours/s029.json` and open your pull request titled s029.",
-  "acceptance": "One new UTF-8 JSON file at tours/s029.json, at most 4096 bytes, with every point visited once. The closed route is at most 10600 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Showcase - Night Cup",
+  "brief": "Give Night Cup a continuous route through steam, bowl, loop handle and saucer. The dense plate rewards careful choices at the isolated tips of each plume. Use the points in instances/cup-gold.json for this showcase plate.\n\nVisit all 519 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 10600 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s029.json and title the pull request s029.",
+  "acceptance": "The showcase slot accepts one UTF-8 JSON file at tours/s029.json of at most 4096 bytes. Visit all 519 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 10600 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s029.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "instance": "cup-gold",
-    "max_length": 10600
+    "max_length": 10600,
+    "quality": {
+      "min_points": 425,
+      "axis_support": 6,
+      "max_gain": 0,
+      "max_crossings": 0,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Give Night Cup a continuous route through steam, bowl, loop handle and saucer. The dense plate rewards careful choices at the isolated tips of each plume.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Search multiple long routes, finish every improving reversal and compare the best crossing-free candidates."
+    },
+    "preview": "thumbs/slot-s029.svg",
+    "needs": [
+      "Visit all 519 assigned points once (tier minimum 425) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 10600 units.",
+      "Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 0 grid units.",
+      "Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

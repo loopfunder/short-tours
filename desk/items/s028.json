@@ -1,14 +1,38 @@
 {
   "item_id": "s028",
-  "title": "Gold - Passing Comet",
-  "brief": "Find a closed route through all 492 points of Passing Comet in instances/comet-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 7834.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s028.json. Run `node tools/desk-check/local.mjs tours/s028.json` and open your pull request titled s028.",
-  "acceptance": "One new UTF-8 JSON file at tours/s028.json, at most 4096 bytes, with every point visited once. The closed route is at most 7834 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Showcase - Passing Comet",
+  "brief": "Lead the fine-grained Passing Comet through its nucleus and along all three thinning tails. Place the few transitions between streams carefully to preserve their sweep. Use the points in instances/comet-gold.json for this showcase plate.\n\nVisit all 492 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 7834 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s028.json and title the pull request s028.",
+  "acceptance": "The showcase slot accepts one UTF-8 JSON file at tours/s028.json of at most 4096 bytes. Visit all 492 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 7834 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s028.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "instance": "comet-gold",
-    "max_length": 7834
+    "max_length": 7834,
+    "quality": {
+      "min_points": 425,
+      "axis_support": 6,
+      "max_gain": 0,
+      "max_crossings": 0,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Lead the fine-grained Passing Comet through its nucleus and along all three thinning tails. Place the few transitions between streams carefully to preserve their sweep.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Search multiple long routes, finish every improving reversal and compare the best crossing-free candidates."
+    },
+    "preview": "thumbs/slot-s028.svg",
+    "needs": [
+      "Visit all 492 assigned points once (tier minimum 425) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 7834 units.",
+      "Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 0 grid units.",
+      "Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

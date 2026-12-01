@@ -30,6 +30,8 @@
     "NOTICE",
     ".gitignore",
     "instances/**",
+    "thumbs/**",
+    "QUALITY_REPORT.md",
     "LAUNCH.md"
   ]
 }

@@ -19,7 +19,7 @@ test('33 items have unique fixed coordinate sets and the intended three tiers', 
     pointSets.add(signature);
     assert.equal(item.slot_path, `tours/${id}.json`);
     assert.equal(item.check_kind, 'auto');
-    if (index > 2) assert.equal(item.points_value, 10 * (1 + Math.floor((index - 3) / 10)));
+    if (index > 2) assert.equal(item.points_value, [1, 3, 6][Math.floor((index - 3) / 10)]);
   }
 });
 
@@ -34,23 +34,18 @@ test('all current merged slots pass, including later additions and desk removals
     const id = file.slice(0, -5);
     assert.equal(file, id + '.json');
     assert.ok(itemIds.includes(id), file);
-    const result = checkTourFile('tours/' + file, { itemId: id, specsDir: 'desk/items', existingDir: 'tours' });
+    const result = checkTourFile('tours/' + file, { itemId: id, specsDir: 'desk/items', existingDir: 'tours', published: true });
     assert.ok(result.ok, file + ': ' + result.errors.join(' / '));
   }
 });
 
-test('all local calibration witnesses meet their fixed targets', {
+test('original calibration routes still demonstrate the pinned length targets', {
   skip: !existsSync(new URL('../witnesses/calibrate.mjs', import.meta.url)),
 }, () => {
-  const files = entries('witnesses').filter(name => /^s[0-9]{3}\.json$/.test(name));
-  assert.deepEqual(files, itemIds.slice(3).map(id => id + '.json'));
-  for (const file of files) {
-    const expectedId = file.slice(0, -5);
-    // Once filled, the witness may legitimately equal the tour in its own slot.
-    const result = mergedFiles.includes(file)
-      ? checkTour(read('witnesses/' + file), { expectedId, ...loadItem('desk/items', expectedId) })
-      : checkTourFile('witnesses/' + file, { itemId: expectedId, specsDir: 'desk/items', existingDir: 'tours' });
-    assert.ok(result.ok, file + ': ' + result.errors.join(' / '));
+  for (const id of itemIds.slice(3)) {
+    const { points, target } = loadItem('desk/items', id);
+    const result = checkTour(read(`witnesses/${id}.json`), { expectedId: id, points, target });
+    assert.ok(result.ok, id + ': ' + result.errors.join(' / '));
   }
 });
 

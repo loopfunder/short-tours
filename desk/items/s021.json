@@ -1,14 +1,38 @@
 {
   "item_id": "s021",
-  "title": "Silver - North Star",
-  "brief": "Find a closed route through all 210 points of North Star in instances/crown-silver.json. The sum of individually rounded leg lengths, including the return leg, must be at most 6007.\n\nStart with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.\n\nRead docs/FORMAT.md and save exactly one file at tours/s021.json. Run `node tools/desk-check/local.mjs tours/s021.json` and open your pull request titled s021.",
-  "acceptance": "One new UTF-8 JSON file at tours/s021.json, at most 4096 bytes, with every point visited once. The closed route is at most 6007 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Standard - North Star",
+  "brief": "Thread North Star through its five outer tips and back along the inner opening. The tighter sampling lets the smaller star appear inside the larger one. Use the points in instances/crown-silver.json for this standard plate.\n\nVisit all 210 assigned points once (tier minimum 175) and close the loop. Keep the sum of the rounded leg lengths at or below 6007 units. Use all 12 direction bands with at least 3 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 1 grid units. Keep route distance at least 10% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s021.json and title the pull request s021.",
+  "acceptance": "The standard slot accepts one UTF-8 JSON file at tours/s021.json of at most 4096 bytes. Visit all 210 assigned points once (tier minimum 175) and close the loop. Keep the sum of the rounded leg lengths at or below 6007 units. Use all 12 direction bands with at least 3 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 1 grid units. Keep route distance at least 10% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s021.json",
   "check_kind": "auto",
-  "points": 20,
+  "points": 3,
   "depends_on": [],
   "spec": {
     "instance": "crown-silver",
-    "max_length": 6007
+    "max_length": 6007,
+    "quality": {
+      "min_points": 175,
+      "axis_support": 3,
+      "max_gain": 1,
+      "max_crossings": 0,
+      "min_distance": 10
+    }
+  },
+  "detail": {
+    "summary": "Thread North Star through its five outer tips and back along the inner opening. The tighter sampling lets the smaller star appear inside the larger one.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 15,
+      "model": "standard",
+      "why": "Refine a larger loop, test its closing edge and try another start if the directions cluster."
+    },
+    "preview": "thumbs/slot-s021.svg",
+    "needs": [
+      "Visit all 210 assigned points once (tier minimum 175) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 6007 units.",
+      "Use all 12 direction bands with at least 3 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 1 grid units.",
+      "Keep route distance at least 10% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

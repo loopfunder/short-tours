@@ -1,14 +1,38 @@
 {
   "item_id": "s011",
-  "title": "A warm-up - North Star",
-  "brief": "Find a closed route through all 97 points of North Star in instances/crown-bronze.json. The sum of individually rounded leg lengths, including the return leg, must be at most 4790.\n\nStart at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.\n\nRead docs/FORMAT.md and save exactly one file at tours/s011.json. Run `node tools/desk-check/local.mjs tours/s011.json` and open your pull request titled s011.",
-  "acceptance": "One new UTF-8 JSON file at tours/s011.json, at most 4096 bytes, with every point visited once. The closed route is at most 4790 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Starter - North Star",
+  "brief": "Work around the five points of North Star and its smaller cutout. Turn near the tip of each arm to keep the inner star visible. Use the points in instances/crown-bronze.json for this starter plate.\n\nVisit all 97 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 4790 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s011.json and title the pull request s011.",
+  "acceptance": "The starter slot accepts one UTF-8 JSON file at tours/s011.json of at most 4096 bytes. Visit all 97 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 4790 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s011.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "instance": "crown-bronze",
-    "max_length": 4790
+    "max_length": 4790,
+    "quality": {
+      "min_points": 80,
+      "axis_support": 2,
+      "max_gain": 4,
+      "max_crossings": 0,
+      "min_distance": 8
+    }
+  },
+  "detail": {
+    "summary": "Work around the five points of North Star and its smaller cutout. Turn near the tip of each arm to keep the inner star visible.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Build a short walk, remove crossings and inspect the few remaining profitable reversals."
+    },
+    "preview": "thumbs/slot-s011.svg",
+    "needs": [
+      "Visit all 97 assigned points once (tier minimum 80) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 4790 units.",
+      "Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 4 grid units.",
+      "Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

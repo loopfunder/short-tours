@@ -1,14 +1,38 @@
 {
   "item_id": "s032",
-  "title": "Gold - Breaking Wave",
-  "brief": "Find a closed route through all 537 points of Breaking Wave in instances/wave-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 8876.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s032.json. Run `node tools/desk-check/local.mjs tours/s032.json` and open your pull request titled s032.",
-  "acceptance": "One new UTF-8 JSON file at tours/s032.json, at most 4096 bytes, with every point visited once. The closed route is at most 8876 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Showcase - Breaking Wave",
+  "brief": "Thread Breaking Wave through the crest, spray and curving shore at its densest scale. The connections across the three bands determine whether the breaker keeps its open center. Use the points in instances/wave-gold.json for this showcase plate.\n\nVisit all 537 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 8876 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s032.json and title the pull request s032.",
+  "acceptance": "The showcase slot accepts one UTF-8 JSON file at tours/s032.json of at most 4096 bytes. Visit all 537 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 8876 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s032.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "instance": "wave-gold",
-    "max_length": 8876
+    "max_length": 8876,
+    "quality": {
+      "min_points": 425,
+      "axis_support": 6,
+      "max_gain": 0,
+      "max_crossings": 0,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Thread Breaking Wave through the crest, spray and curving shore at its densest scale. The connections across the three bands determine whether the breaker keeps its open center.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Search multiple long routes, finish every improving reversal and compare the best crossing-free candidates."
+    },
+    "preview": "thumbs/slot-s032.svg",
+    "needs": [
+      "Visit all 537 assigned points once (tier minimum 425) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 8876 units.",
+      "Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 0 grid units.",
+      "Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

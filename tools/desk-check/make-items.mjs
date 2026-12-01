@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { studies } from './route-studies.mjs';
 import { makeInstances } from './make-instances.mjs';
 
 const TARGETS = [
@@ -40,33 +41,56 @@ const TARGETS = [
   8876, // s032 wave-gold
   9213, // s033 lantern-gold
 ];
-const TIERS = {
-  seed: { title: 'Seed', points: 10, hint: 'This route opens the gallery.' },
-  bronze: { title: 'A warm-up', points: 10, hint: 'Start at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.' },
-  silver: { title: 'Silver', points: 20, hint: 'Start with a nearest-neighbour tour. Make a 2-opt sweep in index order, reversing a section whenever its two boundary legs get shorter.' },
-  gold: { title: 'Gold', points: 30, hint: 'Try nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.' },
+const levels = {
+  starter: {
+    points: 1, quality: { min_points: 80, axis_support: 2, max_gain: 4, max_crossings: 0, min_distance: 8 },
+    effort: { minutes: 6, model: 'light', why: 'Build a short walk, remove crossings and inspect the few remaining profitable reversals.' },
+  },
+  standard: {
+    points: 3, quality: { min_points: 175, axis_support: 3, max_gain: 1, max_crossings: 0, min_distance: 10 },
+    effort: { minutes: 15, model: 'standard', why: 'Refine a larger loop, test its closing edge and try another start if the directions cluster.' },
+  },
+  showcase: {
+    points: 6, quality: { min_points: 425, axis_support: 6, max_gain: 0, max_crossings: 0, min_distance: 12 },
+    effort: { minutes: 30, model: 'heavy', why: 'Search multiple long routes, finish every improving reversal and compare the best crossing-free candidates.' },
+  },
 };
 
 export function makeItems() {
-  return makeInstances().map(({ id, tier, name, data }, index) => {
-    const { title, points, hint } = TIERS[tier];
+  return makeInstances().map(({ id, tier: field, name, data }, index) => {
+    const tier = field === 'seed' ? ['starter', 'standard', 'showcase'][index] :
+      { bronze: 'starter', silver: 'standard', gold: 'showcase' }[field];
+    const { points, quality } = levels[tier];
+    // Even the introductory reference has over 500 dots and a multistart target.
+    const effort = field === 'seed' ? {
+      minutes: 30, model: 'heavy',
+      why: 'This reserved reference has a dense point field and a length cap set by comparing many settled routes.',
+    } : levels[tier].effort;
+    const summary = studies[index];
     const max_length = TARGETS[index];
     const slot_path = `tours/${id}.json`;
-    const command = `node tools/desk-check/local.mjs ${slot_path}`;
+    const needs = [
+      `Visit all ${data.points.length} assigned points once (tier minimum ${quality.min_points}) and close the loop.`,
+      `Keep the sum of the rounded leg lengths at or below ${max_length} units.`,
+      `Use all 12 direction bands with at least ${quality.axis_support} legs in each. Leave no crossing legs.`,
+      `A single 2-opt reversal may save at most ${quality.max_gain} grid units.`,
+      `Keep route distance at least ${quality.min_distance}% from every gallery tour and meet each active peer’s minimum.`,
+    ];
     return {
       item_id: id,
-      title: `${title} - ${data.title}`,
-      brief: [
-        `Find a closed route through all ${data.points.length} points of ${data.title} in instances/${name}.json. The sum of individually rounded leg lengths, including the return leg, must be at most ${max_length}.`,
-        hint,
-        `Read docs/FORMAT.md and save exactly one file at ${slot_path}. Run \`${command}\` and open your pull request titled ${id}.`,
-      ].join('\n\n'),
-      acceptance: `One new UTF-8 JSON file at ${slot_path}, at most 4096 bytes, with every point visited once. The closed route is at most ${max_length} units and its cycle differs from all merged routes. The local check prints ACCEPTED.`,
+      title: `${tier[0].toUpperCase() + tier.slice(1)} - ${data.title}`,
+      brief: `${summary} Use the points in instances/${name}.json for this ${tier} plate.
+
+${needs.join(' ')}
+
+Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs ${slot_path} and title the pull request ${id}.`,
+      acceptance: `The ${tier} slot accepts one UTF-8 JSON file at ${slot_path} of at most 4096 bytes. ${needs.join(' ')} The local check must print ACCEPTED.`,
       slot_path,
       check_kind: 'auto',
       points,
       depends_on: [],
-      spec: { instance: name, max_length },
+      spec: { instance: name, max_length, quality },
+      detail: { summary, tier, effort, preview: `thumbs/slot-${id}.svg`, needs },
     };
   });
 }

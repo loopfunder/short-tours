@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { checkTourFile, tourVerdict } from './tour.mjs';
 
-export function runTemplateCheck({ file, itemId, root }) {
-  const result = checkTourFile(file, { itemId, specsDir: join(root, 'desk/items'), existingDir: join(root, 'tours') });
+export function runTemplateCheck({ file, itemId, root, published = false }) {
+  const result = checkTourFile(file, { itemId, published, specsDir: join(root, 'desk/items'), existingDir: join(root, 'tours') });
   return tourVerdict(result, itemId);
 }

@@ -1,14 +1,38 @@
 {
   "item_id": "s003",
-  "title": "Seed - Sixfold Bloom",
-  "brief": "Find a closed route through all 559 points of Sixfold Bloom in instances/bloom-seed.json. The sum of individually rounded leg lengths, including the return leg, must be at most 11297.\n\nThis route opens the gallery.\n\nRead docs/FORMAT.md and save exactly one file at tours/s003.json. Run `node tools/desk-check/local.mjs tours/s003.json` and open your pull request titled s003.",
-  "acceptance": "One new UTF-8 JSON file at tours/s003.json, at most 4096 bytes, with every point visited once. The closed route is at most 11297 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Showcase - Sixfold Bloom",
+  "brief": "Weave the six lobes of Sixfold Bloom around its open center. The spaces between neighboring petals should still read when the finished flower appears at catalogue size. Use the points in instances/bloom-seed.json for this showcase plate.\n\nVisit all 559 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 11297 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s003.json and title the pull request s003.",
+  "acceptance": "The showcase slot accepts one UTF-8 JSON file at tours/s003.json of at most 4096 bytes. Visit all 559 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 11297 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s003.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "instance": "bloom-seed",
-    "max_length": 11297
+    "max_length": 11297,
+    "quality": {
+      "min_points": 425,
+      "axis_support": 6,
+      "max_gain": 0,
+      "max_crossings": 0,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Weave the six lobes of Sixfold Bloom around its open center. The spaces between neighboring petals should still read when the finished flower appears at catalogue size.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "This reserved reference has a dense point field and a length cap set by comparing many settled routes."
+    },
+    "preview": "thumbs/slot-s003.svg",
+    "needs": [
+      "Visit all 559 assigned points once (tier minimum 425) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 11297 units.",
+      "Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 0 grid units.",
+      "Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

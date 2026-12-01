@@ -1,14 +1,38 @@
 {
   "item_id": "s026",
-  "title": "Gold - Chambered Shell",
-  "brief": "Find a closed route through all 514 points of Chambered Shell in instances/shell-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 9410.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s026.json. Run `node tools/desk-check/local.mjs tours/s026.json` and open your pull request titled s026.",
-  "acceptance": "One new UTF-8 JSON file at tours/s026.json, at most 4096 bytes, with every point visited once. The closed route is at most 9410 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Showcase - Chambered Shell",
+  "brief": "Trace the finest Chambered Shell field from its widest rim into the small inner chamber. Let the long arcs stay legible through hundreds of short connections. Use the points in instances/shell-gold.json for this showcase plate.\n\nVisit all 514 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 9410 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s026.json and title the pull request s026.",
+  "acceptance": "The showcase slot accepts one UTF-8 JSON file at tours/s026.json of at most 4096 bytes. Visit all 514 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 9410 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s026.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "instance": "shell-gold",
-    "max_length": 9410
+    "max_length": 9410,
+    "quality": {
+      "min_points": 425,
+      "axis_support": 6,
+      "max_gain": 0,
+      "max_crossings": 0,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Trace the finest Chambered Shell field from its widest rim into the small inner chamber. Let the long arcs stay legible through hundreds of short connections.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Search multiple long routes, finish every improving reversal and compare the best crossing-free candidates."
+    },
+    "preview": "thumbs/slot-s026.svg",
+    "needs": [
+      "Visit all 514 assigned points once (tier minimum 425) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 9410 units.",
+      "Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 0 grid units.",
+      "Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

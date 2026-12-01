@@ -9,7 +9,7 @@
   const frame = document.querySelector('iframe');
   const assert = (condition, message) => { if (!condition) throw Error(message); };
   try {
-    const { tours } = await (await fetch('../tours/index.json')).json();
+    const { tours, slots } = await (await fetch('../tours/index.json')).json();
     const tour = tours.at(-1);
     const ready = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
     frame.src = `../index.html#${tour.id}`;
@@ -25,6 +25,24 @@
     assert(points.checked && doc.querySelectorAll('#feature-art circle').length === tour.points.length, 'Inspect every real point');
     assert(doc.querySelector('#tour-target').textContent === tour.target.toLocaleString('en'), 'Display the real length limit');
     assert(doc.querySelector('#copy-link').hash === `#${tour.id}`, 'Copy link must reference the selected piece');
+    const leg = doc.querySelector('#show-leg');
+    leg.click();
+    assert(doc.querySelector('#feature-art').classList.contains('inspect-leg'), 'Mark the selected bridge');
+    assert(doc.querySelector('#tour-author').textContent === 'By ' + tour.author, 'Display the attributed maker');
+    for (const tier of ['starter', 'standard', 'showcase']) {
+      const select = doc.querySelector('#slot-tier');
+      select.value = tier;
+      select.dispatchEvent(new frame.contentWindow.Event('change'));
+      const expected = slots.filter(slot => slot.detail.tier === tier);
+      const cards = [...doc.querySelectorAll('#slot-grid > li')];
+      assert(cards.length === expected.length, 'Only the selected tier should be visible');
+      cards.forEach((card, i) => {
+        const detail = expected[i].detail;
+        assert(card.querySelector('img').getAttribute('src') === detail.preview, 'Display the assigned point field');
+        assert(card.querySelector('.slot-summary').textContent === detail.summary, 'Display the full brief');
+        assert(card.querySelectorAll('details li').length === detail.needs.length, 'Display each requirement');
+      });
+    }
     result.textContent = 'PASS';
   } catch (error) { result.textContent = `FAIL — ${error.message}`; }
 </script>

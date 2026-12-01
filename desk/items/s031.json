@@ -1,14 +1,38 @@
 {
   "item_id": "s031",
-  "title": "Gold - North Star",
-  "brief": "Find a closed route through all 520 points of North Star in instances/crown-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 8644.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s031.json. Run `node tools/desk-check/local.mjs tours/s031.json` and open your pull request titled s031.",
-  "acceptance": "One new UTF-8 JSON file at tours/s031.json, at most 4096 bytes, with every point visited once. The closed route is at most 8644 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Showcase - North Star",
+  "brief": "Visit every point of the finest North Star field while keeping both five-point outlines legible. The gaps between the inner and outer tips give the atlas its most intricate star. Use the points in instances/crown-gold.json for this showcase plate.\n\nVisit all 520 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 8644 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s031.json and title the pull request s031.",
+  "acceptance": "The showcase slot accepts one UTF-8 JSON file at tours/s031.json of at most 4096 bytes. Visit all 520 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 8644 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s031.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "instance": "crown-gold",
-    "max_length": 8644
+    "max_length": 8644,
+    "quality": {
+      "min_points": 425,
+      "axis_support": 6,
+      "max_gain": 0,
+      "max_crossings": 0,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Visit every point of the finest North Star field while keeping both five-point outlines legible. The gaps between the inner and outer tips give the atlas its most intricate star.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Search multiple long routes, finish every improving reversal and compare the best crossing-free candidates."
+    },
+    "preview": "thumbs/slot-s031.svg",
+    "needs": [
+      "Visit all 520 assigned points once (tier minimum 425) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 8644 units.",
+      "Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 0 grid units.",
+      "Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

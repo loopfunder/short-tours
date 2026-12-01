@@ -42,6 +42,7 @@
         <h2 id="tour-title" tabindex="-1"></h2><p class="byline" id="tour-author"></p><p id="tour-description" class="description"></p>
         <dl class="stats"><div><dt>Points</dt><dd id="tour-points"></dd></div><div><dt>Length</dt><dd id="tour-length"></dd></div><div><dt>Limit</dt><dd id="tour-target"></dd></div></dl>
         <p class="units">Distances in grid units</p>
+        <div class="route-reading"><h3>Reading the route</h3><p id="route-observation"></p><label><input id="show-leg" type="checkbox"> Mark the longest leg</label></div>
         <div class="entry-foot"><nav class="tour-nav" aria-label="Browse drawings"><a id="previous" aria-label="Previous tour">←</a><span id="tour-position" aria-live="polite"></span><a id="next" aria-label="Next tour">→</a></nav><a id="copy-link" href="#"><span aria-hidden="true">⤴</span> Copy link</a></div>
         <span class="sr" id="announcement" role="status"></span><input id="manual-link" aria-label="Select and copy this drawing link" readonly hidden>
       </div>
@@ -50,7 +51,15 @@
       <div class="collection-heading"><div><p class="eyebrow rust">Catalogue / <span id="gallery-count"></span></p><h2 id="collection-title">The plate index</h2></div><span class="index-note">Select a plate to inspect <span aria-hidden="true">↗</span></span></div>
       <ul id="tour-grid" class="tour-grid"></ul>
     </section>
-    <aside class="colophon"><img src="./src/mark.svg" width="40" height="40" alt=""><div><h2>How a drawing gets in</h2><p>A program checks that the line visits every point once, closes the loop and stays within its length limit. Nobody approves drawings by hand.</p></div></aside>
+    <section id="commissions" aria-labelledby="slots-title" hidden>
+      <div class="collection-heading"><div><p class="eyebrow rust" id="slot-count"></p><h2 id="slots-title">Open drawing plates</h2></div>
+        <label class="slot-filter">Show <select id="slot-tier"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
+      </div>
+      
+      <ul id="slot-grid" class="slot-grid"></ul>
+      <p id="no-slots" hidden>No open plates in this tier.</p>
+    </section>
+    <aside class="colophon"><img src="./src/mark.svg" width="40" height="40" alt=""><div><h2>Your name on a single-line drawing’s route</h2><p>Your public handle appears beside the drawing you contribute. A program checks that the line visits every point once, closes the loop and stays within its length limit. It also measures the structure of the route and compares it with the other drawings in the atlas.</p></div></aside>
   </main>
   <footer class="footer wrap"><span>Short Tours <i>/</i> Loopfunder Help Build</span><nav aria-label="Project resources"><a href="./LICENSE-TOURS">Art: CC BY 4.0</a><a href="./LICENSE">Code: Apache 2.0</a><a href="https://github.com/loopfunder/short-tours">Source ↗</a></nav></footer>
 </body>

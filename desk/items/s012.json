@@ -1,14 +1,38 @@
 {
   "item_id": "s012",
-  "title": "A warm-up - Breaking Wave",
-  "brief": "Find a closed route through all 100 points of Breaking Wave in instances/wave-bronze.json. The sum of individually rounded leg lengths, including the return leg, must be at most 4454.\n\nStart at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.\n\nRead docs/FORMAT.md and save exactly one file at tours/s012.json. Run `node tools/desk-check/local.mjs tours/s012.json` and open your pull request titled s012.",
-  "acceptance": "One new UTF-8 JSON file at tours/s012.json, at most 4096 bytes, with every point visited once. The closed route is at most 4454 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Starter - Breaking Wave",
+  "brief": "Carry Breaking Wave around its open curl and back along the shore. The space under the crest gives the atlas a moving silhouette. Use the points in instances/wave-bronze.json for this starter plate.\n\nVisit all 100 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 4454 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s012.json and title the pull request s012.",
+  "acceptance": "The starter slot accepts one UTF-8 JSON file at tours/s012.json of at most 4096 bytes. Visit all 100 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 4454 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s012.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "instance": "wave-bronze",
-    "max_length": 4454
+    "max_length": 4454,
+    "quality": {
+      "min_points": 80,
+      "axis_support": 2,
+      "max_gain": 4,
+      "max_crossings": 0,
+      "min_distance": 8
+    }
+  },
+  "detail": {
+    "summary": "Carry Breaking Wave around its open curl and back along the shore. The space under the crest gives the atlas a moving silhouette.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Build a short walk, remove crossings and inspect the few remaining profitable reversals."
+    },
+    "preview": "thumbs/slot-s012.svg",
+    "needs": [
+      "Visit all 100 assigned points once (tier minimum 80) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 4454 units.",
+      "Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 4 grid units.",
+      "Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

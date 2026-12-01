@@ -1,14 +1,38 @@
 {
   "item_id": "s024",
-  "title": "Gold - Paper Kite",
-  "brief": "Find a closed route through all 493 points of Paper Kite in instances/kite-gold.json. The sum of individually rounded leg lengths, including the return leg, must be at most 8721.\n\nTry nearest-neighbour walks from several starting points and keep refining each tour with 2-opt. Keep the shortest result you find.\n\nRead docs/FORMAT.md and save exactly one file at tours/s024.json. Run `node tools/desk-check/local.mjs tours/s024.json` and open your pull request titled s024.",
-  "acceptance": "One new UTF-8 JSON file at tours/s024.json, at most 4096 bytes, with every point visited once. The closed route is at most 8721 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Showcase - Paper Kite",
+  "brief": "Work the dense Paper Kite field into a clean diamond, then follow the tail through its last sharp kink. At full size the changes of direction should carry the eye down the ribbon. Use the points in instances/kite-gold.json for this showcase plate.\n\nVisit all 493 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 8721 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s024.json and title the pull request s024.",
+  "acceptance": "The showcase slot accepts one UTF-8 JSON file at tours/s024.json of at most 4096 bytes. Visit all 493 assigned points once (tier minimum 425) and close the loop. Keep the sum of the rounded leg lengths at or below 8721 units. Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 0 grid units. Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s024.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "instance": "kite-gold",
-    "max_length": 8721
+    "max_length": 8721,
+    "quality": {
+      "min_points": 425,
+      "axis_support": 6,
+      "max_gain": 0,
+      "max_crossings": 0,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Work the dense Paper Kite field into a clean diamond, then follow the tail through its last sharp kink. At full size the changes of direction should carry the eye down the ribbon.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Search multiple long routes, finish every improving reversal and compare the best crossing-free candidates."
+    },
+    "preview": "thumbs/slot-s024.svg",
+    "needs": [
+      "Visit all 493 assigned points once (tier minimum 425) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 8721 units.",
+      "Use all 12 direction bands with at least 6 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 0 grid units.",
+      "Keep route distance at least 12% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

@@ -1,14 +1,38 @@
 {
   "item_id": "s002",
-  "title": "Seed - Lunar Moth",
-  "brief": "Find a closed route through all 565 points of Lunar Moth in instances/moth-seed.json. The sum of individually rounded leg lengths, including the return leg, must be at most 12831.\n\nThis route opens the gallery.\n\nRead docs/FORMAT.md and save exactly one file at tours/s002.json. Run `node tools/desk-check/local.mjs tours/s002.json` and open your pull request titled s002.",
-  "acceptance": "One new UTF-8 JSON file at tours/s002.json, at most 4096 bytes, with every point visited once. The closed route is at most 12831 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Standard - Lunar Moth",
+  "brief": "Give the Lunar Moth a single continuous flight from antennae through both pairs of wings. A short return through the body holds the two halves together on the page. Use the points in instances/moth-seed.json for this standard plate.\n\nVisit all 565 assigned points once (tier minimum 175) and close the loop. Keep the sum of the rounded leg lengths at or below 12831 units. Use all 12 direction bands with at least 3 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 1 grid units. Keep route distance at least 10% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s002.json and title the pull request s002.",
+  "acceptance": "The standard slot accepts one UTF-8 JSON file at tours/s002.json of at most 4096 bytes. Visit all 565 assigned points once (tier minimum 175) and close the loop. Keep the sum of the rounded leg lengths at or below 12831 units. Use all 12 direction bands with at least 3 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 1 grid units. Keep route distance at least 10% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s002.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 3,
   "depends_on": [],
   "spec": {
     "instance": "moth-seed",
-    "max_length": 12831
+    "max_length": 12831,
+    "quality": {
+      "min_points": 175,
+      "axis_support": 3,
+      "max_gain": 1,
+      "max_crossings": 0,
+      "min_distance": 10
+    }
+  },
+  "detail": {
+    "summary": "Give the Lunar Moth a single continuous flight from antennae through both pairs of wings. A short return through the body holds the two halves together on the page.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "This reserved reference has a dense point field and a length cap set by comparing many settled routes."
+    },
+    "preview": "thumbs/slot-s002.svg",
+    "needs": [
+      "Visit all 565 assigned points once (tier minimum 175) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 12831 units.",
+      "Use all 12 direction bands with at least 3 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 1 grid units.",
+      "Keep route distance at least 10% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }

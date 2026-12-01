@@ -180,6 +180,7 @@ test('the local CLI checks executable mode and the submitted slot path', t => {
     cpSync(path, join(root, path), { recursive: true, filter: source => !source.endsWith('/test') });
   }
   mkdirSync(join(root, 'desk/items'));
+  writeFileSync(join(root, 'desk/legacy.json'), '{}');
   mkdirSync(join(root, 'instances'));
   mkdirSync(join(root, 'tours'));
   const file = 'tours/s001.json';
@@ -189,7 +190,7 @@ test('the local CLI checks executable mode and the submitted slot path', t => {
     title: 'Three points', description: 'Triangle', points: triangle.points,
   }));
   writeFileSync(join(root, 'desk/items/s001.json'), JSON.stringify({
-    item_id: 's001', slot_path: file, spec: { instance: 'fixture', max_length: 4 },
+    item_id: 's001', slot_path: file, spec: { instance: 'fixture', max_length: 4, quality: { min_points: 3, axis_support: 0, max_gain: 4, max_crossings: 0, min_distance: 1 } },
   }));
   symlinkSync('tours', join(root, 'alias'));
   const alias = spawnSync(process.execPath, ['tools/desk-check/local.mjs', 'alias/s001.json'], { cwd: root, encoding: 'utf8' });
@@ -284,7 +285,7 @@ test('base data accepts the exact file, geometry, instance-name and target limit
   mkdirSync(join(root, 'instances'));
   const id = 's033';
   const name = 'a'.repeat(48);
-  const item = { item_id: id, slot_path: 'tours/s033.json', spec: { instance: name, max_length: 2304000000 } };
+  const item = { item_id: id, slot_path: 'tours/s033.json', spec: { instance: name, max_length: 2304000000, quality: { min_points: 3, axis_support: 0, max_gain: 4, max_crossings: 0, min_distance: 1 } } };
   const instance = { title: 'X'.repeat(60), description: 'Y'.repeat(240), points: [[-1000000, 0], [0, 1], [1000000, 0]] };
   const itemPath = join(specs, id + '.json');
   const geometry = join(root, 'instances', name + '.json');

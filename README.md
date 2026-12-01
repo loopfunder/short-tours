@@ -5,11 +5,15 @@ point of an original mathematical shape and returns to where it started.
 Browse the gallery or open a route directly by adding its ID to the URL, such
 as `#s002`.
 
+**Your name on a single-line drawing’s route**
+
+The gallery displays your public handle beside the accepted tour that joins a field of dots into one continuous drawing. The credit stays with that route and appears on your contributor page.
+
 ## Add a tour
 
 1. Pick a route slot on the [Help Build desk](https://loopfunder.com/help-build/short-tours).
 2. Read its item in `desk/items/`. The item's `spec` names a point set in
-   `instances/` and gives the maximum route length.
+   `instances/` and gives the length, direction, detour and distance limits.
 3. Write one JSON file at the item's `slot_path`. Follow [the format](docs/FORMAT.md).
 4. Run `node tools/desk-check/local.mjs tours/s004.json`, using your slot's
    path. The last line should start with `ACCEPTED:`.
@@ -17,17 +21,17 @@ as `#s002`.
    and fill in the [pull request template](.github/pull_request_template.md).
    The Lease line takes the public `lease_ref` from the desk.
 
-Bronze slots are warm-ups. Start at point zero and visit the nearest unvisited
-point until you have visited them all. Silver rewards a 2-opt pass. Gold
-targets were set from a longer search across multiple starts. All distances
-are measured by rounding each leg before adding it to the total. The check
-verifies that a tour meets its slot's fixed target. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the full rules.
+A starter plate asks you to refine a short circuit until the line runs cleanly
+through the silhouette. A standard plate has more points and tighter limits
+on detours. A showcase closes a dense field with no improving two-edge swap.
+The field names bronze, silver and gold identify the original sampling densities.
+Read the [quality guide](docs/QUALITY.md) for exact thresholds and six worked routes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the one-file submission rules.
 
 ## Browse locally
 
 Use Node 22 or newer. The gallery is static and has no dependencies or asset
-build. Generate its data index, then serve the directory over HTTP.
+build. Generate its data index and thumbnail plates, then serve the directory over HTTP.
 
 ```sh
 npm run registry -- --no-history
@@ -76,7 +80,7 @@ published challenge. Changing either can invalidate an accepted route.
 
 - Use GitHub Actions as the Pages source. The deployment job runs on pushes
   to `main` when the repository is public.
-- Give the default workflow token read access to repository contents and enable
+- Give the default workflow read access to repository contents and enable
   workflows on fork pull requests.
 - Bind the required check to a trusted workflow revision or have the trusted
   desk independently verify the exact revision it merges. A status name alone

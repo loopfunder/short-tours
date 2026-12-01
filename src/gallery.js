@@ -1,3 +1,5 @@
+import { distance } from './distance.js';
+
 export function selectTour(tours, hash) {
   return tours.find(({ id }) => hash === `#${id}`) ?? tours[0];
 }
@@ -15,4 +17,15 @@ export function drawingPath({ points, order }) {
   const viewBox = `${left - padding} ${top - padding} ${width + padding * 2} ${height + padding * 2}`;
   const d = `M${order.map((i) => points[i].join(' ')).join(' L')} Z`;
   return { d, viewBox };
+}
+
+// Include the closing leg, using exactly the checker’s integer metric.
+export function routeNotes({ points, order }) {
+  const lengths = order.map((from, i) => distance(points[from], points[order[(i + 1) % order.length]]));
+  const longest = Math.max(...lengths);
+  const index = lengths.indexOf(longest);
+  lengths.sort((a, b) => a - b);
+  const mid = Math.floor(lengths.length / 2);
+  const median = lengths.length % 2 ? lengths[mid] : (lengths[mid - 1] + lengths[mid]) / 2;
+  return { longest, median, from: order[index], to: order[(index + 1) % order.length] };
 }

@@ -93,3 +93,26 @@ h1 em { font-weight: 400; color: var(--accent); }
   .colophon { margin: 30px 0; padding: 20px 0; align-items: start; }.footer { display: block; padding: 18px 0; }.footer nav { margin-top: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { #trace { display: none; }.tools { justify-content: flex-end; } }
+
+.card-art { padding: 0; overflow: hidden; }
+.card-art::before { z-index: 1; }
+.plate-thumbnail, .slot-thumbnail { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.card-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.route-reading { border-top: 1px solid var(--edge); margin: 0 0 14px; padding-top: 12px; }
+.route-reading h3 { font-size: 1.25rem; letter-spacing: -.03em; }
+.route-reading p { font-size: .85rem; color: var(--soft); margin-block: 5px; }
+.route-reading label { display: inline-flex; gap: 6px; align-items: center; font-size: .8rem; min-height: 34px; }
+.sheet .longest-leg { display: none; stroke: #ac3e1a; stroke-width: 3px; }
+.inspect-leg .longest-leg { display: block; }
+.slot-filter { color: var(--soft); font-size: .85rem; white-space: nowrap; }
+.slot-filter select { font: inherit; background: var(--panel); color: var(--ink); border: 1px solid var(--edge); padding: 8px; }
+.slot-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; padding: 0; list-style: none; }
+.slot-grid > li { border-top: 1px solid var(--edge); padding-block: 16px; display: grid; grid-template-columns: minmax(80px, 30%) 1fr; align-items: start; gap: 16px; }
+.slot-info h3 { font-size: 1.5rem; margin: 5px 0; }
+.slot-summary, .slot-info details { color: var(--soft); font-size: .85rem; }
+.slot-info .figures { margin: 7px 0 2px; }
+.slot-info summary { cursor: pointer; padding-block: 6px; }
+.slot-info details ul { padding-left: 20px; list-style: disc; }
+.slot-info details p { margin-block: 7px; }
+.slot-link { display: inline-block; padding-block: 8px; font-size: .82rem; font-weight: 550; }
+@media (max-width: 780px) { .slot-grid { grid-template-columns: 1fr; gap: 0; } }

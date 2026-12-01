@@ -1,14 +1,38 @@
 {
   "item_id": "s007",
-  "title": "A warm-up - Hourglass",
-  "brief": "Find a closed route through all 102 points of Hourglass in instances/glass-bronze.json. The sum of individually rounded leg lengths, including the return leg, must be at most 6065.\n\nStart at point 0, visit the closest unvisited point, and break distance ties by taking the smaller index. That alone reaches the target.\n\nRead docs/FORMAT.md and save exactly one file at tours/s007.json. Run `node tools/desk-check/local.mjs tours/s007.json` and open your pull request titled s007.",
-  "acceptance": "One new UTF-8 JSON file at tours/s007.json, at most 4096 bytes, with every point visited once. The closed route is at most 6065 units and its cycle differs from all merged routes. The local check prints ACCEPTED.",
+  "title": "Starter - Hourglass",
+  "brief": "Join the Hourglass rails and both bulbs through their narrow waist. Keep the hollow in the upper bulb visible so the two halves read differently. Use the points in instances/glass-bronze.json for this starter plate.\n\nVisit all 102 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 6065 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs tours/s007.json and title the pull request s007.",
+  "acceptance": "The starter slot accepts one UTF-8 JSON file at tours/s007.json of at most 4096 bytes. Visit all 102 assigned points once (tier minimum 80) and close the loop. Keep the sum of the rounded leg lengths at or below 6065 units. Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs. A single 2-opt reversal may save at most 4 grid units. Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum. The local check must print ACCEPTED.",
   "slot_path": "tours/s007.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "instance": "glass-bronze",
-    "max_length": 6065
+    "max_length": 6065,
+    "quality": {
+      "min_points": 80,
+      "axis_support": 2,
+      "max_gain": 4,
+      "max_crossings": 0,
+      "min_distance": 8
+    }
+  },
+  "detail": {
+    "summary": "Join the Hourglass rails and both bulbs through their narrow waist. Keep the hollow in the upper bulb visible so the two halves read differently.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Build a short walk, remove crossings and inspect the few remaining profitable reversals."
+    },
+    "preview": "thumbs/slot-s007.svg",
+    "needs": [
+      "Visit all 102 assigned points once (tier minimum 80) and close the loop.",
+      "Keep the sum of the rounded leg lengths at or below 6065 units.",
+      "Use all 12 direction bands with at least 2 legs in each. Leave no crossing legs.",
+      "A single 2-opt reversal may save at most 4 grid units.",
+      "Keep route distance at least 8% from every gallery tour and meet each active peer’s minimum."
+    ]
   }
 }
