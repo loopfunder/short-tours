@@ -27,6 +27,23 @@ function drawing(tour, decorative = false) {
   }
   path.setAttribute('d', shape.d);
   svg.append(path);
+  if (!decorative) {
+    path.classList.add('underlay');
+    const ink = path.cloneNode();
+    ink.setAttribute('class', 'ink');
+    ink.setAttribute('pathLength', '1');
+    const marks = document.createElementNS(svgNS, 'g');
+    marks.classList.add('point-marks');
+    const radius = Math.max(...shape.viewBox.split(' ').slice(2).map(Number)) / 235;
+    for (const [left, top] of tour.points) {
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('cx', left);
+      dot.setAttribute('cy', top);
+      dot.setAttribute('r', radius);
+      marks.append(dot);
+    }
+    svg.append(ink, marks);
+  }
   return svg;
 }
 
@@ -43,16 +60,16 @@ function card(tour, index) {
   link.className = 'tour-card';
   link.href = `#${tour.id}`;
   const image = document.createElement('div');
-  image.className = `card-art ink-${index % 3}`;
-  image.append(drawing(tour, true));
+  image.className = `card-art tint-${index % 3}`;
+  image.append(textElement('span', 'card-id', tour.id.toUpperCase()), drawing(tour, true));
   const caption = document.createElement('div');
   caption.className = 'card-caption';
   const heading = document.createElement('div');
   heading.className = 'card-heading';
-  heading.append(textElement('h3', 'card-title', tour.title), textElement('span', 'card-id', tour.id.toUpperCase()));
+  heading.append(textElement('h3', 'card-title', tour.title));
   const meta = document.createElement('div');
   meta.className = 'card-meta';
-  meta.append(textElement('span', '', `By ${tour.author}`), textElement('span', '', `${number.format(tour.length)} units`));
+  meta.append(textElement('span', 'credit', `By ${tour.author}`), textElement('span', 'figures', `${number.format(tour.points.length)} points · ${number.format(tour.length)} units`));
   caption.append(heading, meta);
   link.append(image, caption);
   li.append(link);
@@ -62,7 +79,7 @@ function card(tour, index) {
 function showGallery(tours) {
   const cards = tours.map(card);
   byId('tour-grid').replaceChildren(...cards.map(({ li }) => li));
-  byId('gallery-count').textContent = `${tours.length} ${tours.length === 1 ? 'tour' : 'tours'}`;
+  byId('gallery-count').textContent = `${tours.length} ${tours.length === 1 ? 'plate' : 'plates'}`;
   byId('featured').hidden = false;
   byId('collection').hidden = false;
   status.hidden = true;
@@ -70,18 +87,65 @@ function showGallery(tours) {
   const next = byId('next');
   const nav = byId('featured').querySelector('.tour-nav');
   nav.hidden = tours.length < 2;
+  const art = byId('feature-art');
+  const points = byId('points');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const trace = byId('trace');
+  const resetTrace = () => {
+    trace.hidden = reduced.matches;
+    art.querySelector('.ink')?.getAnimations().forEach(animation => animation.cancel());
+  };
+  reduced.addEventListener('change', resetTrace);
+  points.addEventListener('change', () => art.classList.toggle('marked', points.checked));
+  const traceRoute = (duration) => {
+    resetTrace();
+    if (!reduced.matches) art.querySelector('.ink').animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration, easing: 'linear'});
+  };
+  trace.addEventListener('click', () => traceRoute(3200));
+  const copy = byId('copy-link');
+  const manual = byId('manual-link');
+  let feedbackTimer;
+  copy.addEventListener('click', async event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = copy.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (url !== copy.href) return;
+      copy.textContent = 'Link copied';
+      byId('announcement').textContent = 'Drawing link copied';
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => { copy.textContent = '⤴ Copy link'; }, 2000);
+    } catch {
+      if (url !== copy.href) return;
+      manual.hidden = false;
+      manual.value = url;
+      manual.focus();
+      manual.select();
+      byId('announcement').textContent = 'Copy the selected drawing link';
+    }
+  });
 
   const render = () => {
     const current = selectTour(tours, location.hash);
     const i = tours.indexOf(current);
-    byId('tour-id').textContent = `Route ${current.id.toUpperCase()}`;
+    clearTimeout(feedbackTimer);
+    manual.hidden = true;
+    copy.textContent = '⤴ Copy link';
+    copy.href = `#${current.id}`;
+    byId('announcement').textContent = '';
+    document.title = `${current.title} · Short Tours`;
+    byId('plate-no').textContent = `Plate ${current.id.toUpperCase()}`;
+    byId('figure').textContent = `Fig. ${String(i + 1).padStart(2, '0')}`;
     byId('tour-title').textContent = current.title;
     byId('tour-author').textContent = `By ${current.author}`;
     byId('tour-description').textContent = current.description;
-    byId('tour-length').textContent = `${number.format(current.length)} units`;
+    byId('tour-length').textContent = number.format(current.length);
+    byId('tour-target').textContent = number.format(current.target);
     byId('tour-points').textContent = number.format(current.points.length);
     byId('tour-position').textContent = `${i + 1} / ${tours.length}`;
-    byId('feature-art').replaceChildren(drawing(current));
+    art.replaceChildren(drawing(current));
+    traceRoute(1400);
     previous.href = `#${tours[(i - 1 + tours.length) % tours.length].id}`;
     next.href = `#${tours[(i + 1) % tours.length].id}`;
     for (const [index, { link }] of cards.entries()) {
@@ -111,8 +175,10 @@ try {
   if (!response.ok) throw new Error('index unavailable');
   const { version, tours } = await response.json();
   if (version !== 1 || !Array.isArray(tours)) throw new Error('invalid index');
-  if (tours.length === 0) status.textContent = 'The gallery is empty.';
+  if (tours.length === 0) status.replaceChildren(textElement('span', 'eyebrow', 'An open edition'), textElement('h2', '', 'The first plate is still to come.'), textElement('p', '', 'There are no checked drawings yet. Add a piece with your agent to begin the atlas.'));
   else showGallery(tours);
 } catch {
-  status.textContent = 'The gallery could not load. Refresh to try again.';
+  const retry = textElement('button', '', 'Try again');
+  retry.addEventListener('click', () => location.reload());
+  status.replaceChildren(textElement('span', 'eyebrow', 'Catalogue unavailable'), textElement('p', '', 'The drawings could not be loaded.'), retry);
 }
