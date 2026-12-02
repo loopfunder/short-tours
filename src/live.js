@@ -82,7 +82,8 @@ export class Atlas {
     for (const e of reply.events) {
       if (!Number.isSafeInteger(e?.seq) || e.seq <= this.seq || !plateId(e.item_id)) continue;
       this.seq = e.seq;
-      if (!initial && ['removed', 'rejected', 'released'].includes(e.kind))
+      // Removals are never announced; only a returned claim reopens a slot in the feed.
+      if (!initial && ['rejected', 'released'].includes(e.kind))
         this.transitions.push({id:e.item_id, kind:e.kind, title:e.title, at:e.at, seq:e.seq});
       if (e.kind === 'accepted') {
         this.arrivals.set(e.item_id, {at: e.at, handle: handle(e.handle)});

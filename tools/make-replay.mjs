@@ -39,7 +39,7 @@ try {
   await page.locator('#player[data-ready=true]').waitFor();
   // Frame the actual atlas catalogue at a fixed size while its plate count changes.
   await page.addStyleTag({content:`
-    .masthead,.lede,.introduction .eyebrow,.atlas-watch>.watch-tools,#player .watch-tools,
+    .masthead,.lede,.count-line,.introduction .eyebrow,.atlas-watch>.watch-tools,#player .watch-tools,
     #featured,#commissions,.colophon,footer,.index-note {display:none !important}
     .wrap{width:calc(100% - 80px)} .introduction{padding:18px 0 10px}
     h1{font-size:48px} .collection-heading{margin:12px 0}

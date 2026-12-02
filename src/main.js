@@ -1,6 +1,7 @@
 import { drawingPath, routeNotes, selectTour } from './gallery.js';
 
-import { Atlas, claimUrl, handle, label, relative, watchAtlas } from './live.js';
+import { Atlas, claimUrl, handle, label, readDesk, relative, watchAtlas } from './live.js';
+import { countLine, readBoard, tally } from './tally.js';
 import { player } from './player.js';
 import { visitors } from './visitors.js';
 
@@ -277,9 +278,32 @@ const filter = byId('slot-tier');
 let galleryKey, drawn = new Set(), stripKey, announcementKey;
 let replaying = false, frame = null;
 const slotCache = new Map();
+let board = null, boardKey, boardRead;
+
+// Plates the site shows as built: founding plates, or tickets the board says merged.
+function shown() {
+  return tally(atlas.tours, board).plates;
+}
+
+// The board is read at page load and again whenever the published plates change.
+function readBoardFor(key) {
+  if (key === boardKey) return;
+  boardKey = key;
+  const read = boardRead = readDesk('board').then(readBoard, () => null);
+  read.then(next => {
+    if (read !== boardRead) return;
+    board = next;
+    galleryKey = undefined;
+    render();
+  });
+}
+
+function renderCount() {
+  byId('count-line').textContent = countLine(tally(atlas.tours, board));
+}
 
 function renderSlots() {
-  const slots = atlas.slots.filter(s => filter.value === 'all' || s.detail.tier === filter.value);
+  const slots = atlas.slots.filter(s => !board?.merged.has(s.id) && (filter.value === 'all' || s.detail.tier === filter.value));
   byId('commissions').hidden = (replaying && !frame?.end) || !atlas.slots.length;
   if (replaying && !frame?.end) return;
   const grid = byId('slot-grid');
@@ -311,14 +335,15 @@ function strip() {
     const row = atlas.marker(s.id);
     return row ? [{text: s.title + ' · ' + label(row), at: row.since || row.at}] : [];
   });
-  const latest = atlas.tours.filter(t => atlas.arrivals.has(t.id))
+  const latest = shown().filter(t => atlas.arrivals.has(t.id))
     .sort((a,b) => Date.parse(atlas.arrivals.get(b.id).at) - Date.parse(atlas.arrivals.get(a.id).at)).slice(0, 5)
     .map(t => {
       const arrival = atlas.arrivals.get(t.id);
       return {text: t.title + ' · Placed by ' + (handle(arrival.handle) || t.author), at: arrival.at};
     });
-  const changes = atlas.transitions.map(e => ({
-    text: (e.title || e.id.toUpperCase()) + (e.kind === 'removed' ? ' · Drawing removed' : ' · Slot reopened'),
+  // Removals never appear in public; the reopened slot simply shows as open again.
+  const changes = atlas.transitions.filter(e => e.kind !== 'removed').map(e => ({
+    text: (e.title || e.id.toUpperCase()) + ' · Slot reopened',
     at: e.at
   }));
   const rows = [...pending, ...latest, ...changes];
@@ -340,15 +365,17 @@ function strip() {
 
 function render() {
   if (!atlas.index) return;
-  const tours = replaying ? frame?.tours ?? [] : atlas.tours;
+  readBoardFor(atlas.tours.map(t => t.id).join());
+  const tours = replaying ? frame?.tours ?? [] : shown();
   const outlines = replaying ? frame?.outlines ?? [] : [];
+  renderCount();
   const key = JSON.stringify([replaying, frame?.end, tours, outlines, replaying ? [] : [...atlas.arrivals]]);
   if (key !== galleryKey) {
     const ids = new Set(tours.map(t => t.id));
     const focusedSlot = document.activeElement.closest('#slot-grid [data-plate]')?.dataset.plate;
     const added = new Set([...ids].filter(id => galleryKey && !drawn.has(id)));
     const latest = frame?.last;
-    const preferred = !frame?.end && !latest?.remove && ids.has(latest?.id) ? latest.id : undefined;
+    const preferred = !frame?.end && ids.has(latest?.id) ? latest.id : undefined;
     drawGallery(tours, outlines, added, replaying && !frame?.end, preferred);
     galleryKey = key;
     drawn = ids;
@@ -376,7 +403,7 @@ function sync() {
   watch(!document.hidden && (!replaying || !atlas.index));
   presence.setLive(!document.hidden && !replaying);
 }
-const playback = player({atlas, reduced, mode(active) {
+const playback = player({atlas, tours: shown, reduced, mode(active) {
   replaying = active;
   byId('tour-position').setAttribute('aria-live', active ? 'off' : 'polite');
   frame = null;

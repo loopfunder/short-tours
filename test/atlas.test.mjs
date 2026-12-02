@@ -48,19 +48,20 @@ test('overlapping pages cannot resurrect a withdrawn drawing and stale art canno
   assert.deepEqual(atlas.tours, [replacement]);
 });
 
-test('date order, per-installation removal, undated seeds and a partial history end in the exact published catalogue', () => {
+test('the replay leaves removed editions out: a refilled plate arrives once, founding plates first', () => {
   const tours = [{id:'s001'}, tour];
   const row = (accepted_at, removed_at, handle) => ({item_id:id, accepted_at, removed_at, handle});
   const history = {truncated:true, items:[row('2026-03-01', null, '~ada'), row('2026-01-01','2026-02-01','~lee')]};
   const replay = planReplay(tours, history);
-  assert.deepEqual(replay.steps.map(s => s.date), [null,'2026-01-01','2026-02-01','2026-03-01']);
+  assert.deepEqual(replay.steps.map(s => s.date), [null,'2026-03-01']);
+  assert.equal(replay.steps.some(s => s.row.handle === '~lee'), false);
   assert.equal(replay.frame(0).count, 0);
-  assert.equal(replay.frame(2).outlines[0].handle, '~lee');
-  assert.equal(replay.frame(2).tours.length, 1);
-  assert.deepEqual(replay.frame(3).outlines, []);
-  assert.deepEqual(replay.frame(4).tours, tours);
+  assert.deepEqual(replay.frame(1).tours, [{id:'s001'}]);
+  assert.deepEqual(replay.frame(1).outlines, []);
+  assert.deepEqual(replay.frame(2).tours, tours);
+  assert.equal(replay.frame(2).last.row.handle, '~ada');
   assert.deepEqual(planReplay(tours,null).frame(2).tours, tours);
-  assert.equal(replay.duration, 1000);
+  assert.equal(replay.duration, 500);
 });
 
 test('cold-start withdrawals have a real point field, the correct brief and no reserved seed offer', () => {

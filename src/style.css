@@ -38,6 +38,8 @@ h1, h2, h3 { font: 400 2rem/1.04 var(--serif); letter-spacing: -.048em; }
 h1 { margin-top: 6px; font-size: clamp(4.4rem, 8vw, 7.4rem); line-height: .98; }
 h1 em { font-weight: 400; color: var(--accent); }
 .lede { max-width: 33ch; color: var(--soft); font-size: 1.03rem; padding-bottom: 5px; }
+.count-line { max-width: 40ch; margin-top: 12px; font: 600 .7rem/1.5 var(--mono); letter-spacing: .02em; color: var(--accent); }
+.count-line:empty { display: none; }
 .featured { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); background: var(--panel); border: 1px solid var(--edge); border-radius: 5px; overflow: clip; scroll-margin-top: 12px; }
 .mount { background: repeating-linear-gradient(101deg, transparent 0 2px, #ffffff04 2px 3px), var(--mount); color: var(--mount-ink); display: flex; flex-direction: column; padding: 18px clamp(18px, 2.8vw, 40px) 10px; }
 .mount-label { font-weight: 400; }

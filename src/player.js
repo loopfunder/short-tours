@@ -1,7 +1,7 @@
 import { project, readDesk, handle } from './live.js';
 import { planReplay } from './history.js';
 
-export function player({atlas, reduced, mode, draw}) {
+export function player({atlas, tours, reduced, mode, draw}) {
   const el = id => document.getElementById(id);
   const scrub = el('scrub'), play = el('play');
   let active = false, playing = false, plan, timeline, request, animation, lastTime, elapsed, position;
@@ -20,7 +20,7 @@ export function player({atlas, reduced, mode, draw}) {
     const last = frame.last;
     const when = last?.date ? date.format(new Date(last.date)) + ' UTC' : 'Date unrecorded';
     const action = !last ? 'Before the first plate' : (last.row.title || last.id) +
-      (last.remove ? ' removed' : ' placed' + (handle(last.row.handle) ? ' by ' + handle(last.row.handle) : ''));
+      ' placed' + (handle(last.row.handle) ? ' by ' + handle(last.row.handle) : '');
     const text = [action, when, frame.count + (frame.count === 1 ? ' plate' : ' plates'),
       timeline?.truncated ? 'Partial history' : !timeline ? 'Published order' : ''].filter(Boolean).join(' · ');
     scrub.setAttribute('aria-valuetext', text);
@@ -48,7 +48,7 @@ export function player({atlas, reduced, mode, draw}) {
   }
   function ready() {
     if (!active || plan || !atlas.index || timeline === undefined) return;
-    plan = planReplay(atlas.tours, timeline);
+    plan = planReplay(tours ? tours() : atlas.tours, timeline);
     scrub.max = plan.steps.length;
     scrub.disabled = play.disabled = !plan.steps.length;
     show(0);
