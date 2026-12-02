@@ -201,7 +201,9 @@ function gallery() {
       return c;
     });
     const rank = { showcase: 0, standard: 1, starter: 2 };
-    display = tours.map((tour, i) => ({ tour, card: cards[i] })).sort((a,b) => rank[a.tour.tier] - rank[b.tour.tier]);
+    // Best first: the highest tier leads, and within a tier the most recent plate leads.
+    display = tours.map((tour, i) => ({ tour, card: cards[i] }))
+      .sort((a,b) => rank[a.tour.tier] - rank[b.tour.tier] || b.tour.id.localeCompare(a.tour.id));
     const former = outlines.map(row => {
       const li = textElement('li', 'historical', '');
       li.dataset.plate = row.item_id;
